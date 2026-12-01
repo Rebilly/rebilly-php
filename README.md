@@ -33,9 +33,11 @@ and other best-practices for defining dependencies at [getcomposer.org](http://g
 
 The previous version of the SDK can be outdated and won't provide all (or the correct) specifications to communicate with the REST APIs. Only the latest version is constantly supported.
 
+Version 2.x is no longer supported. It receives no fixes, including security fixes. Use 3.x.
+
 | Version                | Supported                | Documentation                         |
 |------------------------|--------------------------|---------------------------------------|
-| [2.x][link-github-v2x] | ⚠️ (security fixes only)  | ✅ [See tab PHP-SDK-2.0][link-api-doc] |
+| [2.x][link-github-v2x] | ❌ (unsupported)          | ✅ [See tab PHP-SDK-2.0][link-api-doc] |
 | 3.x                    | ✅ (current)              | ✅ [See tab PHP][link-api-doc]         |
 
 ## Quick Examples
