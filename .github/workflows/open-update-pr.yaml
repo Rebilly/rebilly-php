@@ -1,0 +1,72 @@
+name: Open the client update pull request
+
+# The Rebilly monorepo pushes a new src/client.php to automations/update-client.
+# This workflow opens the pull request into v4.x for it, or updates the open one.
+#
+# It starts on a push, not on a dispatch, because a dispatched workflow must also
+# exist on the default branch, and that branch holds 3.x.
+
+on:
+  push:
+    branches:
+      - automations/update-client
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-update-pr
+  cancel-in-progress: false
+
+env:
+  BASE_BRANCH: v4.x
+  HEAD_BRANCH: automations/update-client
+  PULL_REQUEST_TITLE: "chore: update the generated client"
+
+jobs:
+  open:
+    name: Open or update the pull request
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Write the pull request body
+        run: |
+          set -euo pipefail
+          git fetch --depth 1 origin "${BASE_BRANCH}"
+          git show FETCH_HEAD:src/client.php > "${RUNNER_TEMP}/base-client.php"
+          bash .github/scripts/update-pr-body.sh "${RUNNER_TEMP}/base-client.php" src/client.php \
+            > "${RUNNER_TEMP}/pull-request-body.md"
+          cat "${RUNNER_TEMP}/pull-request-body.md" >> "${GITHUB_STEP_SUMMARY}"
+
+      # Minted after the steps that read the pushed branch, and limited to pull requests.
+      - id: sdk-write-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.REBILLY_CI_SDK_WRITE_CLIENT_ID }}
+          private-key: ${{ secrets.REBILLY_CI_SDK_WRITE_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ steps.sdk-write-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          body="${RUNNER_TEMP}/pull-request-body.md"
+          number=$(
+            gh pr list --base "${BASE_BRANCH}" --head "${HEAD_BRANCH}" --state open \
+              --json number --jq '.[0].number // empty'
+          )
+          if [[ -n "${number}" ]]; then
+            gh pr edit "${number}" --body-file "${body}"
+            echo "Updated pull request #${number}." >> "${GITHUB_STEP_SUMMARY}"
+          else
+            gh pr create --base "${BASE_BRANCH}" --head "${HEAD_BRANCH}" \
+              --title "${PULL_REQUEST_TITLE}" --body-file "${body}"
+          fi

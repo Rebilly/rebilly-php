@@ -1,110 +1,144 @@
-# Rebilly SDK for PHP
+<h1 align="center">Rebilly SDK for PHP</h1>
 
-[![Latest Version on Packagist][ico-version]][link-packagist] 
-[![Software License][ico-license]](LICENSE) 
-[![Total Downloads][ico-downloads]][link-downloads] 
+<p align="center">
+  A typed PHP client for the <a href="https://www.rebilly.com/catalog/all">Rebilly REST APIs</a>,
+  generated from the <a href="https://github.com/Rebilly/api-definitions">Rebilly API definitions</a>.
+</p>
 
-The **Rebilly SDK for PHP** makes it easy for developers to access
-[Rebilly REST APIs][link-api-doc] in their PHP code.
+<p align="center">
+  <a href="https://github.com/Rebilly/rebilly-php/actions/workflows/ci.yaml?query=branch%3Av4.x"><img src="https://github.com/Rebilly/rebilly-php/actions/workflows/ci.yaml/badge.svg?branch=v4.x" alt="CI status"></a>
+  <a href="https://packagist.org/packages/rebilly/client-php#4.x-dev"><img src="https://img.shields.io/badge/packagist-4.x--dev-f28d1a" alt="Packagist version 4.x-dev"></a>
+  <img src="https://img.shields.io/badge/php-8.1%2B-777bb4" alt="PHP 8.1 or later">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-brightgreen" alt="MIT license"></a>
+</p>
 
-## Requirements
+> [!WARNING]
+> **4.x is a development preview.** It has no stable release, and method names and types can change with any update.
+> For production, use [3.x](https://github.com/Rebilly/rebilly-php/tree/main).
 
-* PHP 8.0+.
-* CURL (verify peer requires a root certificate authority -- if you have not configured php curl to use one, and your system libs aren't linked to one, you may need to do a [manual configuration](http://stackoverflow.com/questions/17478283/paypal-access-ssl-certificate-unable-to-get-local-issuer-certificate/19149687#19149687) to use the appropriate certificate authority)
+## Quick start
 
-## Installation
-
-> [!WARNING]  
-> This package does not follow semantic versioning, so minor version updates can cause backward compatibility breaks. Updates to the package should be tested before switching versions.
-
-Using [Composer](http://getcomposer.org/) is the recommended way to install the Rebilly SDK for PHP.
-To get started, you need run the Composer commands (assume you're in the project's root directory).
-
-- Install the latest stable version of the SDK:
+Install the SDK. It needs PHP 8.1 or later with the `curl` and `json` extensions, and has no Composer dependencies.
 
 ```bash
-composer require rebilly/client-php
+composer require rebilly/client-php:4.x-dev
 ```
 
-_You can find out more on how to install Composer, configure autoloading,
-and other best-practices for defining dependencies at [getcomposer.org](http://getcomposer.org/)._
-
-## Supported Versions
-
-The previous version of the SDK can be outdated and won't provide all (or the correct) specifications to communicate with the REST APIs. Only the latest version is constantly supported.
-
-| Version                | Supported                | Documentation                         |
-|------------------------|--------------------------|---------------------------------------|
-| [2.x][link-github-v2x] | ⚠️ (security fixes only)  | ✅ [See tab PHP-SDK-2.0][link-api-doc] |
-| 3.x                    | ✅ (current)              | ✅ [See tab PHP][link-api-doc]         |
-
-## Quick Examples
-
-Create a Rebilly Client
+Create a client and call the API.
 
 ```php
-use Rebilly\Sdk\Client;
-use Rebilly\Sdk\Service;
+use RebillyApi\Client;
+use RebillyApi\Config;
+use RebillyApi\ContactObject;
+use RebillyApi\Customer;
+use RebillyApi\Servers;
 
-// Instantiate Rebilly client.
-$client = new Client([
-    'baseUrl' => Client::SANDBOX_HOST,
-    'organizationId' => '{organizationId}',
-    'apiKey' => '{secretKey}',
-]);
-$service = new Service(client: $client);
+$client = new Client(new Config(
+    serverUrl: Servers::sandboxServer('{organizationId}'), // live: Servers::liveServer()
+    auth: ['apiKey' => ['SecretApiKey' => '{secretKey}']],
+));
+
+$customer = $client->postCustomer(new Customer(
+    websiteId: '{websiteId}',
+    primaryAddress: new ContactObject(firstName: 'John', lastName: 'Doe'),
+));
+
+echo $client->getCustomer($customer->id)->primaryAddress?->firstName; // John
 ```
 
-Create a Customer
+To find the values in braces, see [Obtain your organization ID and website ID][link-ids] and [Obtain a secret key][link-secret-key].
+
+`4.x-dev` follows the [`v4.x` branch][link-github-4x]. Your `composer.lock` pins the commit that you installed.
+
+## Usage
+
+### Operations
+
+Every API operation is one method of `Client`, named after its operation ID in the [API reference][link-api-doc]: the `GetCustomer` operation is `getCustomer()`.
+Path parameters come first, then the request body, then the optional query parameters as named arguments.
 
 ```php
-use Rebilly\Sdk\Exception\DataValidationException;
-use Rebilly\Sdk\Model\ContactObject;
-use Rebilly\Sdk\Model\Customer;
+$customer = $client->getCustomer('{customerId}', expand: 'website');
+```
 
-$customer = Customer::from([])
-    ->setWebsiteId('{websiteId}')
-    ->setPrimaryAddress(
-        ContactObject::from([])
-            ->setFirstName('John')
-            ->setLastName('Doe'),
-    );
+Requests and responses are typed classes with public, nullable properties.
+A property that you do not set is not sent, and a property that the API does not return is `null`.
+
+### Lists
+
+A collection operation returns an array of typed objects. Page through it with `limit` and `offset`.
+To read the pagination headers, call the `WithHeaders` variant of the operation.
+
+```php
+$customers = $client->getCustomerCollection(limit: 20, offset: 40);
+
+$page = $client->getCustomerCollectionWithHeaders(limit: 20);
+$page->data;                       // Customer[]
+$page->headers['paginationTotal']; // the size of the whole collection
+```
+
+### Errors
+
+A response with status 400 or higher throws `ApiError`. A timeout throws `TimeoutError`, and any other failure to reach the API throws `RuntimeException`.
+
+```php
+use RebillyApi\ApiError;
 
 try {
-  $customer = $service->customers()->create($form);
-} catch (DataValidationException $e) {
-  var_dump($e->getValidationErrors());
+    $client->postCustomer(new Customer());
+} catch (ApiError $error) {
+    $error->status; // for example, 422
+    $error->body;   // the decoded response body
 }
 ```
 
-For more see [examples directory](./examples/).
+### Timeouts and retries
 
-## Documentation
+By default, a request has no timeout and is sent up to 3 times.
+The client retries after a failure to reach the API or a 408, 429, 500, 502, 503, or 504 response.
+It retries only `GET`, `HEAD`, `PUT`, `DELETE`, and `OPTIONS` requests, and requests that you send with an idempotency key.
 
-Read [Rebilly REST APIs documentation][link-api-doc] for more details.
+```php
+$client = new Client(new Config(
+    serverUrl: Servers::liveServer('{organizationId}'),
+    auth: ['apiKey' => ['SecretApiKey' => '{secretKey}']],
+    timeout: 10.0,            // seconds
+    retry: ['attempts' => 1], // send each request once
+));
 
-## Migration from SDK v2.x to v3.x
+$client->postCustomer($customer, idempotencyKey: '{uniqueKey}');
+```
 
-This new major version brings several new helper classes to communicate with Rebilly REST APIs and some incompatibilities that should be tested before switching SDK versions.
+## Differences from 3.x
 
-- Now, a `Service` class can be explicitly instantiated to make the API calls instead of using only the `Client`, as it encapsulates the API calls.
+4.x is a new client, not an update of 3.x. Code written for 3.x must be rewritten to use it.
 
-- To simplify the migration from the previous version, the `Client` object can be used to make calls to any API directly. For example, instead of instantiating a service class, one can use:
-  ```php
-  $client->customers()->create($form);
-  ```
+| | 3.x | 4.x |
+|---|---|---|
+| Namespace | `Rebilly\Sdk` | `RebillyApi` |
+| Dependencies | Guzzle | None |
+| PHP | 8.0 or later | 8.1 or later |
+| Calling an operation | `$client->customers()->get($id)` | `$client->getCustomer($id)` |
+| Building a model | `Customer::from([])->setWebsiteId($id)` | `new Customer(websiteId: $id)` |
+| Reading a model | `$customer->getWebsiteId()` | `$customer->websiteId` |
+| Validation errors | `DataValidationException` | `ApiError` with `$error->status === 422` |
+| Collection totals | `Collection::getTotalItems()` | `...WithHeaders()->headers['paginationTotal']` |
 
-- The namespace changed from `Rebilly\Entities` to `Rebilly\Sdk\Model`. Now, the `src` is `Rebilly\Sdk`.
+## Versions
 
-- The classes are now generated by an automated process that is triggered every time a new version of the [API definitions][link-api-defs] is released. It means more frequency on the SDK updates, keeping it synced with the REST APIs.
+| Version | Status | Branch |
+|---|---|---|
+| 4.x | Development preview | [`v4.x`][link-github-4x] |
+| 3.x | Current stable version | [`main`][link-github-3x] |
+| 2.x | Unsupported | [`v2.x`][link-github-2x] |
 
-[ico-license]: https://img.shields.io/badge/license-MIT-brightgreen.svg
-[ico-version]: https://img.shields.io/packagist/v/rebilly/client-php.svg
-[ico-downloads]: https://img.shields.io/packagist/dt/rebilly/client-php.svg
+## Contributing
+
+`src/client.php` is generated: an automated pull request replaces the whole file when the API definitions change, so do not edit it here.
 
 [link-api-doc]: https://www.rebilly.com/catalog/all
-[link-github]: https://github.com/Rebilly/rebilly-php
-[link-packagist]: https://packagist.org/packages/rebilly/client-php
-[link-downloads]: https://packagist.org/packages/rebilly/client-php
-[link-github-v2x]: https://github.com/Rebilly/rebilly-php/tree/v2.x
-[link-api-defs]: https://github.com/Rebilly/api-definitions
+[link-github-2x]: https://github.com/Rebilly/rebilly-php/tree/v2.x
+[link-github-3x]: https://github.com/Rebilly/rebilly-php/tree/main
+[link-github-4x]: https://github.com/Rebilly/rebilly-php/tree/v4.x
+[link-ids]: https://www.rebilly.com/docs/settings/organizations-and-websites/#obtain-your-organization-id-and-website-id
+[link-secret-key]: https://www.rebilly.com/docs/dev-docs/api-keys/#obtain-a-secret-key

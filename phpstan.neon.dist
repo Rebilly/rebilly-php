@@ -1,0 +1,6 @@
+parameters:
+    # The level that the generator of src/client.php promises to pass.
+    level: 5
+    paths:
+        - src
+        - tests
