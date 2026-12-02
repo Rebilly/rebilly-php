@@ -227,6 +227,7 @@ class InvoicesApi
         ?int $offset = null,
         ?string $q = null,
         ?string $expand = null,
+        ?string $links = null,
     ): Collection {
         $queryParams = [
             'filter' => $filter,
@@ -235,6 +236,7 @@ class InvoicesApi
             'offset' => $offset,
             'q' => $q,
             'expand' => $expand,
+            'links' => $links,
         ];
         $uri = '/invoices?' . http_build_query($queryParams);
 
@@ -265,6 +267,7 @@ class InvoicesApi
         ?int $offset = null,
         ?string $q = null,
         ?string $expand = null,
+        ?string $links = null,
     ): Paginator {
         $closure = fn (?int $limit, ?int $offset): Collection => $this->getAll(
             filter: $filter,
@@ -273,6 +276,7 @@ class InvoicesApi
             offset: $offset,
             q: $q,
             expand: $expand,
+            links: $links,
         );
 
         return new Paginator(

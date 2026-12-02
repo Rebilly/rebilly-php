@@ -139,6 +139,8 @@ class TransactionsApi
         ?string $q = null,
         ?array $sort = null,
         ?string $expand = null,
+        ?string $fields = null,
+        ?string $links = null,
     ): Collection {
         $queryParams = [
             'limit' => $limit,
@@ -147,6 +149,8 @@ class TransactionsApi
             'q' => $q,
             'sort' => $sort ? implode(',', $sort) : null,
             'expand' => $expand,
+            'fields' => $fields,
+            'links' => $links,
         ];
         $uri = '/transactions?' . http_build_query($queryParams);
 
@@ -177,6 +181,8 @@ class TransactionsApi
         ?string $q = null,
         ?array $sort = null,
         ?string $expand = null,
+        ?string $fields = null,
+        ?string $links = null,
     ): Paginator {
         $closure = fn (?int $limit, ?int $offset): Collection => $this->getAll(
             limit: $limit,
@@ -185,6 +191,8 @@ class TransactionsApi
             q: $q,
             sort: $sort,
             expand: $expand,
+            fields: $fields,
+            links: $links,
         );
 
         return new Paginator(
