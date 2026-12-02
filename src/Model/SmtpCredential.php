@@ -28,6 +28,14 @@ class SmtpCredential implements ServiceCredential
 
     public const STATUS_DEACTIVATED = 'deactivated';
 
+    public const PORT_25 = '25';
+
+    public const PORT_465 = '465';
+
+    public const PORT_587 = '587';
+
+    public const PORT_2525 = '2525';
+
     public const ENCRYPTION_NONE = 'none';
 
     public const ENCRYPTION_TLS = 'tls';

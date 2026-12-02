@@ -20,8 +20,6 @@ class Service
 {
     private Client $client;
 
-    private Api\AccountRegistrationSettingsApi $accountRegistrationSettings;
-
     private Api\AmlChecksApi $amlChecks;
 
     private Api\AmlSettingsApi $amlSettings;
@@ -43,10 +41,6 @@ class Service
     private Api\ExternalIdentifiersApi $externalIdentifiers;
 
     private Api\ExternalServicesSettingsApi $externalServicesSettings;
-
-    private Api\ApplicationInstancesApi $applicationInstances;
-
-    private Api\ApplicationsApi $applications;
 
     private Api\InvoicesApi $invoices;
 
@@ -74,6 +68,8 @@ class Service
 
     private Api\PurchaseApi $purchase;
 
+    private Api\ReleaseFlagsApi $releaseFlags;
+
     private Api\SearchApi $search;
 
     private Api\ShippingRatesApi $shippingRates;
@@ -81,6 +77,8 @@ class Service
     private Api\OrdersApi $orders;
 
     private Api\OrderPausesApi $orderPauses;
+
+    private Api\OrderChangesApi $orderChanges;
 
     private Api\OrderCancellationsApi $orderCancellations;
 
@@ -110,6 +108,8 @@ class Service
 
     private Api\ApiKeysApi $apiKeys;
 
+    private Api\OrganizationApiKeysApi $organizationApiKeys;
+
     private Api\BalanceTransactionsApi $balanceTransactions;
 
     private Api\BillingPortalsApi $billingPortals;
@@ -121,8 +121,6 @@ class Service
     private Api\CashiersApi $cashiers;
 
     private Api\DepositStrategiesApi $depositStrategies;
-
-    private Api\DepositCustomPropertySetsApi $depositCustomPropertySets;
 
     private Api\CheckoutFormsApi $checkoutForms;
 
@@ -158,7 +156,19 @@ class Service
 
     private Api\PayoutRequestsApi $payoutRequests;
 
+    private Api\PayoutRequestSplitsApi $payoutRequestSplits;
+
+    private Api\PayoutRequestAutoAllocationsApi $payoutRequestAutoAllocations;
+
     private Api\PayoutRequestAllocationsApi $payoutRequestAllocations;
+
+    private Api\PayoutRequestAllocationOperationsApi $payoutRequestAllocationOperations;
+
+    private Api\PayoutRequestBatchOperationsApi $payoutRequestBatchOperations;
+
+    private Api\PayoutRequestBatchOperationItemsApi $payoutRequestBatchOperationItems;
+
+    private Api\PayoutRequestBatchPreviewsApi $payoutRequestBatchPreviews;
 
     private Api\PayoutRequestBatchesApi $payoutRequestBatches;
 
@@ -167,6 +177,8 @@ class Service
     private Api\PreviewsApi $previews;
 
     private Api\RolesApi $roles;
+
+    private Api\SecuritySettingsApi $securitySettings;
 
     private Api\SendThroughAttributionApi $sendThroughAttribution;
 
@@ -178,7 +190,11 @@ class Service
 
     private Api\WebhooksApi $webhooks;
 
+    private Api\WebhookEventsApi $webhookEvents;
+
     private Api\WebsitesApi $websites;
+
+    private Api\LocationApi $location;
 
     private Api\DataExportsApi $dataExports;
 
@@ -197,7 +213,6 @@ class Service
     public function __construct(?Client $client = null, array $config = [])
     {
         $this->client = $client ?? new Client($config);
-        $this->accountRegistrationSettings = new Api\AccountRegistrationSettingsApi($this->client);
         $this->amlChecks = new Api\AmlChecksApi($this->client);
         $this->amlSettings = new Api\AmlSettingsApi($this->client);
         $this->files = new Api\FilesApi($this->client);
@@ -209,8 +224,6 @@ class Service
         $this->disputes = new Api\DisputesApi($this->client);
         $this->externalIdentifiers = new Api\ExternalIdentifiersApi($this->client);
         $this->externalServicesSettings = new Api\ExternalServicesSettingsApi($this->client);
-        $this->applicationInstances = new Api\ApplicationInstancesApi($this->client);
-        $this->applications = new Api\ApplicationsApi($this->client);
         $this->invoices = new Api\InvoicesApi($this->client);
         $this->creditMemos = new Api\CreditMemosApi($this->client);
         $this->journalAccounts = new Api\JournalAccountsApi($this->client);
@@ -224,10 +237,12 @@ class Service
         $this->products = new Api\ProductsApi($this->client);
         $this->quotes = new Api\QuotesApi($this->client);
         $this->purchase = new Api\PurchaseApi($this->client);
+        $this->releaseFlags = new Api\ReleaseFlagsApi($this->client);
         $this->search = new Api\SearchApi($this->client);
         $this->shippingRates = new Api\ShippingRatesApi($this->client);
         $this->orders = new Api\OrdersApi($this->client);
         $this->orderPauses = new Api\OrderPausesApi($this->client);
+        $this->orderChanges = new Api\OrderChangesApi($this->client);
         $this->orderCancellations = new Api\OrderCancellationsApi($this->client);
         $this->orderReactivations = new Api\OrderReactivationsApi($this->client);
         $this->subscriptions = new Api\SubscriptionsApi($this->client);
@@ -242,13 +257,13 @@ class Service
         $this->payouts = new Api\PayoutsApi($this->client);
         $this->fees = new Api\FeesApi($this->client);
         $this->apiKeys = new Api\ApiKeysApi($this->client);
+        $this->organizationApiKeys = new Api\OrganizationApiKeysApi($this->client);
         $this->balanceTransactions = new Api\BalanceTransactionsApi($this->client);
         $this->billingPortals = new Api\BillingPortalsApi($this->client);
         $this->broadcastMessages = new Api\BroadcastMessagesApi($this->client);
         $this->depositRequests = new Api\DepositRequestsApi($this->client);
         $this->cashiers = new Api\CashiersApi($this->client);
         $this->depositStrategies = new Api\DepositStrategiesApi($this->client);
-        $this->depositCustomPropertySets = new Api\DepositCustomPropertySetsApi($this->client);
         $this->checkoutForms = new Api\CheckoutFormsApi($this->client);
         $this->serviceCredentials = new Api\ServiceCredentialsApi($this->client);
         $this->customDomains = new Api\CustomDomainsApi($this->client);
@@ -266,17 +281,26 @@ class Service
         $this->paymentCardsBankNames = new Api\PaymentCardsBankNamesApi($this->client);
         $this->paymentMethods = new Api\PaymentMethodsApi($this->client);
         $this->payoutRequests = new Api\PayoutRequestsApi($this->client);
+        $this->payoutRequestSplits = new Api\PayoutRequestSplitsApi($this->client);
+        $this->payoutRequestAutoAllocations = new Api\PayoutRequestAutoAllocationsApi($this->client);
         $this->payoutRequestAllocations = new Api\PayoutRequestAllocationsApi($this->client);
+        $this->payoutRequestAllocationOperations = new Api\PayoutRequestAllocationOperationsApi($this->client);
+        $this->payoutRequestBatchOperations = new Api\PayoutRequestBatchOperationsApi($this->client);
+        $this->payoutRequestBatchOperationItems = new Api\PayoutRequestBatchOperationItemsApi($this->client);
+        $this->payoutRequestBatchPreviews = new Api\PayoutRequestBatchPreviewsApi($this->client);
         $this->payoutRequestBatches = new Api\PayoutRequestBatchesApi($this->client);
         $this->profile = new Api\ProfileApi($this->client);
         $this->previews = new Api\PreviewsApi($this->client);
         $this->roles = new Api\RolesApi($this->client);
+        $this->securitySettings = new Api\SecuritySettingsApi($this->client);
         $this->sendThroughAttribution = new Api\SendThroughAttributionApi($this->client);
         $this->status = new Api\StatusApi($this->client);
         $this->tracking = new Api\TrackingApi($this->client);
         $this->users = new Api\UsersApi($this->client);
         $this->webhooks = new Api\WebhooksApi($this->client);
+        $this->webhookEvents = new Api\WebhookEventsApi($this->client);
         $this->websites = new Api\WebsitesApi($this->client);
+        $this->location = new Api\LocationApi($this->client);
         $this->dataExports = new Api\DataExportsApi($this->client);
         $this->organizationExports = new Api\OrganizationExportsApi($this->client);
         $this->histograms = new Api\HistogramsApi($this->client);
@@ -289,11 +313,6 @@ class Service
     public function getClient(): Client
     {
         return $this->client;
-    }
-
-    public function accountRegistrationSettings(): Api\AccountRegistrationSettingsApi
-    {
-        return $this->accountRegistrationSettings;
     }
 
     public function amlChecks(): Api\AmlChecksApi
@@ -349,16 +368,6 @@ class Service
     public function externalServicesSettings(): Api\ExternalServicesSettingsApi
     {
         return $this->externalServicesSettings;
-    }
-
-    public function applicationInstances(): Api\ApplicationInstancesApi
-    {
-        return $this->applicationInstances;
-    }
-
-    public function applications(): Api\ApplicationsApi
-    {
-        return $this->applications;
     }
 
     public function invoices(): Api\InvoicesApi
@@ -426,6 +435,11 @@ class Service
         return $this->purchase;
     }
 
+    public function releaseFlags(): Api\ReleaseFlagsApi
+    {
+        return $this->releaseFlags;
+    }
+
     public function search(): Api\SearchApi
     {
         return $this->search;
@@ -444,6 +458,11 @@ class Service
     public function orderPauses(): Api\OrderPausesApi
     {
         return $this->orderPauses;
+    }
+
+    public function orderChanges(): Api\OrderChangesApi
+    {
+        return $this->orderChanges;
     }
 
     public function orderCancellations(): Api\OrderCancellationsApi
@@ -516,6 +535,11 @@ class Service
         return $this->apiKeys;
     }
 
+    public function organizationApiKeys(): Api\OrganizationApiKeysApi
+    {
+        return $this->organizationApiKeys;
+    }
+
     public function balanceTransactions(): Api\BalanceTransactionsApi
     {
         return $this->balanceTransactions;
@@ -544,11 +568,6 @@ class Service
     public function depositStrategies(): Api\DepositStrategiesApi
     {
         return $this->depositStrategies;
-    }
-
-    public function depositCustomPropertySets(): Api\DepositCustomPropertySetsApi
-    {
-        return $this->depositCustomPropertySets;
     }
 
     public function checkoutForms(): Api\CheckoutFormsApi
@@ -636,9 +655,39 @@ class Service
         return $this->payoutRequests;
     }
 
+    public function payoutRequestSplits(): Api\PayoutRequestSplitsApi
+    {
+        return $this->payoutRequestSplits;
+    }
+
+    public function payoutRequestAutoAllocations(): Api\PayoutRequestAutoAllocationsApi
+    {
+        return $this->payoutRequestAutoAllocations;
+    }
+
     public function payoutRequestAllocations(): Api\PayoutRequestAllocationsApi
     {
         return $this->payoutRequestAllocations;
+    }
+
+    public function payoutRequestAllocationOperations(): Api\PayoutRequestAllocationOperationsApi
+    {
+        return $this->payoutRequestAllocationOperations;
+    }
+
+    public function payoutRequestBatchOperations(): Api\PayoutRequestBatchOperationsApi
+    {
+        return $this->payoutRequestBatchOperations;
+    }
+
+    public function payoutRequestBatchOperationItems(): Api\PayoutRequestBatchOperationItemsApi
+    {
+        return $this->payoutRequestBatchOperationItems;
+    }
+
+    public function payoutRequestBatchPreviews(): Api\PayoutRequestBatchPreviewsApi
+    {
+        return $this->payoutRequestBatchPreviews;
     }
 
     public function payoutRequestBatches(): Api\PayoutRequestBatchesApi
@@ -659,6 +708,11 @@ class Service
     public function roles(): Api\RolesApi
     {
         return $this->roles;
+    }
+
+    public function securitySettings(): Api\SecuritySettingsApi
+    {
+        return $this->securitySettings;
     }
 
     public function sendThroughAttribution(): Api\SendThroughAttributionApi
@@ -686,9 +740,19 @@ class Service
         return $this->webhooks;
     }
 
+    public function webhookEvents(): Api\WebhookEventsApi
+    {
+        return $this->webhookEvents;
+    }
+
     public function websites(): Api\WebsitesApi
     {
         return $this->websites;
+    }
+
+    public function location(): Api\LocationApi
+    {
+        return $this->location;
     }
 
     public function dataExports(): Api\DataExportsApi

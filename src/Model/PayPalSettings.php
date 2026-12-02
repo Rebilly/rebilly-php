@@ -40,6 +40,9 @@ class PayPalSettings implements JsonSerializable
         if (array_key_exists('enableAlternativePaymentMethods', $data)) {
             $this->setEnableAlternativePaymentMethods($data['enableAlternativePaymentMethods']);
         }
+        if (array_key_exists('useOrdersApi', $data)) {
+            $this->setUseOrdersApi($data['useOrdersApi']);
+        }
         $this->setMetadata($metadata);
     }
 
@@ -108,6 +111,18 @@ class PayPalSettings implements JsonSerializable
         return $this;
     }
 
+    public function getUseOrdersApi(): ?bool
+    {
+        return $this->fields['useOrdersApi'] ?? null;
+    }
+
+    public function setUseOrdersApi(null|bool $useOrdersApi): static
+    {
+        $this->fields['useOrdersApi'] = $useOrdersApi;
+
+        return $this;
+    }
+
     public function jsonSerialize(): array
     {
         $data = [];
@@ -125,6 +140,9 @@ class PayPalSettings implements JsonSerializable
         }
         if (array_key_exists('enableAlternativePaymentMethods', $this->fields)) {
             $data['enableAlternativePaymentMethods'] = $this->fields['enableAlternativePaymentMethods'];
+        }
+        if (array_key_exists('useOrdersApi', $this->fields)) {
+            $data['useOrdersApi'] = $this->fields['useOrdersApi'];
         }
 
         return $data;

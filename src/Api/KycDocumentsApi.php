@@ -89,6 +89,7 @@ class KycDocumentsApi
         ?string $filter = null,
         ?array $sort = null,
         ?string $expand = null,
+        ?string $links = null,
     ): Collection {
         $queryParams = [
             'limit' => $limit,
@@ -96,6 +97,7 @@ class KycDocumentsApi
             'filter' => $filter,
             'sort' => $sort ? implode(',', $sort) : null,
             'expand' => $expand,
+            'links' => $links,
         ];
         $uri = '/kyc-documents?' . http_build_query($queryParams);
 
@@ -125,6 +127,7 @@ class KycDocumentsApi
         ?string $filter = null,
         ?array $sort = null,
         ?string $expand = null,
+        ?string $links = null,
     ): Paginator {
         $closure = fn (?int $limit, ?int $offset): Collection => $this->getAll(
             limit: $limit,
@@ -132,6 +135,7 @@ class KycDocumentsApi
             filter: $filter,
             sort: $sort,
             expand: $expand,
+            links: $links,
         );
 
         return new Paginator(
