@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use RebillyApi\ApiError;
 use RebillyApi\Client;
+use RebillyApi\ClientFactory;
 use RebillyApi\Config;
 use RebillyApi\ContactObject;
 use RebillyApi\Customer;
@@ -97,6 +98,12 @@ function same(mixed $expected, mixed $actual, string $what): void
             var_export($actual, true),
         ));
     }
+}
+
+/** The configuration of a client. The client keeps it private. */
+function configOf(Client $client): Config
+{
+    return (new ReflectionProperty(Client::class, 'config'))->getValue($client);
 }
 
 $organizationUrl = 'http://127.0.0.1:' . $port . '/organizations/test-org';
@@ -228,6 +235,79 @@ $tests['retries a GET after a 503'] = static function () use ($newClient, $reque
 $tests['builds the server URLs'] = static function (): void {
     same('https://api.rebilly.com/organizations/org_1', Servers::liveServer('org_1'), 'live server');
     same('https://api-sandbox.rebilly.com/organizations/org_1', Servers::sandboxServer('org_1'), 'sandbox server');
+};
+
+$tests['the factory sets the server, the secret key, and the options'] = static function (): void {
+    $live = configOf(ClientFactory::create('org_1', 'sk_live_123'));
+    same('https://api.rebilly.com/organizations/org_1', $live->serverUrl, 'live server');
+    same(['apiKey' => ['SecretApiKey' => 'sk_live_123']], $live->auth, 'credentials');
+    same(null, $live->timeout, 'default timeout');
+    same([], $live->retry, 'default retry');
+
+    $sandbox = configOf(ClientFactory::create(
+        'org 1',
+        'sk_sandbox_123',
+        sandbox: true,
+        timeout: 10.0,
+        retry: ['attempts' => 1],
+    ));
+    same('https://api-sandbox.rebilly.com/organizations/org%201', $sandbox->serverUrl, 'sandbox server');
+    same(10.0, $sandbox->timeout, 'timeout');
+    same(['attempts' => 1], $sandbox->retry, 'retry');
+};
+
+$tests['the factory rejects an organization ID or secret key that it cannot send'] = static function (): void {
+    $invalid = [
+        'an empty organization ID' => ['', 'sk_test_123'],
+        'the organization ID "."' => ['.', 'sk_test_123'],
+        'the organization ID ".."' => ['..', 'sk_test_123'],
+        'a blank secret key' => ['org_1', ' '],
+        'a secret key that ends with a line break' => ['org_1', "sk_test_123\n"],
+        'a secret key with a line break inside' => ['org_1', "sk_test_123\r\nX-Injected: yes"],
+    ];
+
+    foreach ($invalid as $what => [$organizationId, $secretKey]) {
+        try {
+            ClientFactory::create($organizationId, $secretKey);
+        } catch (InvalidArgumentException) {
+            continue;
+        }
+
+        throw new RuntimeException('create() did not throw for ' . $what . '.');
+    }
+};
+
+$tests['a client from the factory sends the SDK user agent'] = static function () use (
+    $organizationUrl,
+    $requestLog,
+): void {
+    $client = ClientFactory::create('test-org', 'sk_test_123', timeout: 5.0, retry: ['attempts' => 1]);
+    // Send the request to the stub server.
+    configOf($client)->serverUrl = $organizationUrl;
+
+    $client->getCustomer('cus_123', headers: ['user-agent' => 'caller']);
+
+    $requests = receivedRequests($requestLog);
+    same(1, count($requests), 'number of requests');
+    same('sk_test_123', $requests[0]['headers']['reb-apikey'] ?? null, 'REB-APIKEY header');
+
+    $userAgent = (string) ($requests[0]['headers']['user-agent'] ?? '');
+    same(
+        1,
+        preg_match('{^RebillySDK/PHP-SDK \S+ \(platform-ver=(\S+); os=\S+; machine=\S+\)$}', $userAgent, $match),
+        'format of the User-Agent header: ' . $userAgent,
+    );
+    same(PHP_VERSION, $match[1] ?? null, 'PHP version in the User-Agent header');
+};
+
+// These tests run with this package as the root package, where Composer reports the
+// checked-out branch. So the version of an installed package is passed in here.
+$tests['the user agent reports a version that starts with 4.'] = static function (): void {
+    $reportedVersion = new ReflectionMethod(ClientFactory::class, 'reportedVersion');
+
+    same('4.x-dev', $reportedVersion->invoke(null, 'v4.x-dev'), 'installed from the v4.x branch');
+    same('4.0.0-alpha.1', $reportedVersion->invoke(null, '4.0.0-alpha.1'), 'installed from a tag');
+    same('4.x', $reportedVersion->invoke(null, null), 'not installed with Composer');
 };
 
 $failed = 0;

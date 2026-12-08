@@ -27,16 +27,15 @@ composer require rebilly/client-php:4.x-dev
 Create a client and call the API.
 
 ```php
-use RebillyApi\Client;
-use RebillyApi\Config;
+use RebillyApi\ClientFactory;
 use RebillyApi\ContactObject;
 use RebillyApi\Customer;
-use RebillyApi\Servers;
 
-$client = new Client(new Config(
-    serverUrl: Servers::sandboxServer('{organizationId}'), // live: Servers::liveServer()
-    auth: ['apiKey' => ['SecretApiKey' => '{secretKey}']],
-));
+$client = ClientFactory::create(
+    organizationId: '{organizationId}',
+    secretKey: '{secretKey}',
+    sandbox: true, // omit to call the live environment
+);
 
 $customer = $client->postCustomer(new Customer(
     websiteId: '{websiteId}',
@@ -99,12 +98,12 @@ The client retries after a failure to reach the API or a 408, 429, 500, 502, 503
 It retries only `GET`, `HEAD`, `PUT`, `DELETE`, and `OPTIONS` requests, and requests that you send with an idempotency key.
 
 ```php
-$client = new Client(new Config(
-    serverUrl: Servers::liveServer('{organizationId}'),
-    auth: ['apiKey' => ['SecretApiKey' => '{secretKey}']],
+$client = ClientFactory::create(
+    organizationId: '{organizationId}',
+    secretKey: '{secretKey}',
     timeout: 10.0,            // seconds
     retry: ['attempts' => 1], // send each request once
-));
+);
 
 $client->postCustomer($customer, idempotencyKey: '{uniqueKey}');
 ```
@@ -118,6 +117,7 @@ $client->postCustomer($customer, idempotencyKey: '{uniqueKey}');
 | Namespace | `Rebilly\Sdk` | `RebillyApi` |
 | Dependencies | Guzzle | None |
 | PHP | 8.0 or later | 8.1 or later |
+| Creating a client | `new Client(['organizationId' => $id, 'apiKey' => $key])` | `ClientFactory::create($id, $key)` |
 | Calling an operation | `$client->customers()->get($id)` | `$client->getCustomer($id)` |
 | Building a model | `Customer::from([])->setWebsiteId($id)` | `new Customer(websiteId: $id)` |
 | Reading a model | `$customer->getWebsiteId()` | `$customer->websiteId` |
@@ -135,6 +135,7 @@ $client->postCustomer($customer, idempotencyKey: '{uniqueKey}');
 ## Contributing
 
 `src/client.php` is generated: an automated pull request replaces the whole file when the API definitions change, so do not edit it here.
+`src/ClientFactory.php` is written by hand.
 
 [link-api-doc]: https://www.rebilly.com/catalog/all
 [link-github-2x]: https://github.com/Rebilly/rebilly-php/tree/v2.x
