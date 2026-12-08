@@ -1082,6 +1082,90 @@ final class CouponRestrictionPaidByTime
     }
 }
 
+/** CouponRestrictionRestrictToBxgy — Provides "buy X get Y" promotions. These promotions incentivize new customers to buy and also reward existing customers. Use this restriction type to add discounted plans to an invoice when a certain quantity of other plans are purchased. For example, if a customer buys two or more books, they get one free bookmark. */
+final class CouponRestrictionRestrictToBxgy
+{
+    public function __construct(
+        public string $type,
+        public array $buy,
+        public array $get,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            type: $data['type'],
+            buy: $data['buy'],
+            get: $data['get'],
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        $data['type'] = $this->type;
+        $data['buy'] = $this->buy;
+        $data['get'] = $this->get;
+        return $data;
+    }
+}
+
+/** CouponRestrictionRestrictToCountries — Restricts a coupon for use in specific countries. */
+final class CouponRestrictionRestrictToCountries
+{
+    public function __construct(
+        public string $type,
+        public array $countries,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            type: $data['type'],
+            countries: $data['countries'],
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        $data['type'] = $this->type;
+        $data['countries'] = $this->countries;
+        return $data;
+    }
+}
+
+/** CouponRestrictionRestrictToCustomerTags — Restricts a coupon to customers with specific tags. */
+final class CouponRestrictionRestrictToCustomerTags
+{
+    public function __construct(
+        public string $type,
+        public array $tags,
+        public bool $requireAllTags,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            type: $data['type'],
+            tags: $data['tags'],
+            requireAllTags: $data['requireAllTags'],
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        $data['type'] = $this->type;
+        $data['tags'] = $this->tags;
+        $data['requireAllTags'] = $this->requireAllTags;
+        return $data;
+    }
+}
+
 /** CouponRestrictionRestrictToInvoices — Restricts a coupon to specific invoices. */
 final class CouponRestrictionRestrictToInvoices
 {
@@ -1196,7 +1280,7 @@ final class CouponRestrictionRestrictToSubscriptions
     }
 }
 
-/** RedemptionRestriction is a discriminated union ('type'): discounts-per-redemption -> CouponRestrictionDiscountPerRedemption, maximum-order-amount -> CouponRestrictionMaximumOrderAmount, minimum-order-amount -> CouponRestrictionMinimumOrderAmount, paid-by-time -> CouponRestrictionPaidByTime, restrict-to-invoices -> CouponRestrictionRestrictToInvoices, restrict-to-plans -> CouponRestrictionRestrictToPlans, restrict-to-products -> CouponRestrictionRestrictToProducts, restrict-to-subscriptions -> CouponRestrictionRestrictToSubscriptions. */
+/** RedemptionRestriction is a discriminated union ('type'): discounts-per-redemption -> CouponRestrictionDiscountPerRedemption, maximum-order-amount -> CouponRestrictionMaximumOrderAmount, minimum-order-amount -> CouponRestrictionMinimumOrderAmount, paid-by-time -> CouponRestrictionPaidByTime, restrict-to-bxgy -> CouponRestrictionRestrictToBxgy, restrict-to-countries -> CouponRestrictionRestrictToCountries, restrict-to-customer-tags -> CouponRestrictionRestrictToCustomerTags, restrict-to-invoices -> CouponRestrictionRestrictToInvoices, restrict-to-plans -> CouponRestrictionRestrictToPlans, restrict-to-products -> CouponRestrictionRestrictToProducts, restrict-to-subscriptions -> CouponRestrictionRestrictToSubscriptions. */
 function unmarshalRedemptionRestriction(array $data): mixed
 {
     return match ($data['type'] ?? null) {
@@ -1204,6 +1288,9 @@ function unmarshalRedemptionRestriction(array $data): mixed
         'maximum-order-amount' => CouponRestrictionMaximumOrderAmount::fromArray($data),
         'minimum-order-amount' => CouponRestrictionMinimumOrderAmount::fromArray($data),
         'paid-by-time' => CouponRestrictionPaidByTime::fromArray($data),
+        'restrict-to-bxgy' => CouponRestrictionRestrictToBxgy::fromArray($data),
+        'restrict-to-countries' => CouponRestrictionRestrictToCountries::fromArray($data),
+        'restrict-to-customer-tags' => CouponRestrictionRestrictToCustomerTags::fromArray($data),
         'restrict-to-invoices' => CouponRestrictionRestrictToInvoices::fromArray($data),
         'restrict-to-plans' => CouponRestrictionRestrictToPlans::fromArray($data),
         'restrict-to-products' => CouponRestrictionRestrictToProducts::fromArray($data),
@@ -1377,90 +1464,6 @@ final class CouponRestrictionRedemptionsPerCustomer
         $data = [];
         $data['type'] = $this->type;
         $data['quantity'] = $this->quantity;
-        return $data;
-    }
-}
-
-/** CouponRestrictionRestrictToBxgy — Provides "buy X get Y" promotions. These promotions incentivize new customers to buy and also reward existing customers. Use this restriction type to add discounted plans to an invoice when a certain quantity of other plans are purchased. For example, if a customer buys two or more books, they get one free bookmark. */
-final class CouponRestrictionRestrictToBxgy
-{
-    public function __construct(
-        public string $type,
-        public array $buy,
-        public array $get,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            type: $data['type'],
-            buy: $data['buy'],
-            get: $data['get'],
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        $data['type'] = $this->type;
-        $data['buy'] = $this->buy;
-        $data['get'] = $this->get;
-        return $data;
-    }
-}
-
-/** CouponRestrictionRestrictToCountries — Restricts a coupon for use in specific countries. */
-final class CouponRestrictionRestrictToCountries
-{
-    public function __construct(
-        public string $type,
-        public array $countries,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            type: $data['type'],
-            countries: $data['countries'],
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        $data['type'] = $this->type;
-        $data['countries'] = $this->countries;
-        return $data;
-    }
-}
-
-/** CouponRestrictionRestrictToCustomerTags — Restricts a coupon to customers with specific tags. */
-final class CouponRestrictionRestrictToCustomerTags
-{
-    public function __construct(
-        public string $type,
-        public array $tags,
-        public bool $requireAllTags,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            type: $data['type'],
-            tags: $data['tags'],
-            requireAllTags: $data['requireAllTags'],
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        $data['type'] = $this->type;
-        $data['tags'] = $this->tags;
-        $data['requireAllTags'] = $this->requireAllTags;
         return $data;
     }
 }
@@ -2349,7 +2352,10 @@ enum PaymentMethod: string
     case EZeeWallet = 'eZeeWallet';
     case FasterPay = 'FasterPay';
     case Flexepin = 'Flexepin';
+    case FyntraApplePay = 'Fyntra-Apple-Pay';
+    case FyntraCard = 'Fyntra-Card';
     case FyntraCheckout = 'Fyntra-Checkout';
+    case FyntraGooglePay = 'Fyntra-Google-Pay';
     case Giropay = 'Giropay';
     case GooglePay = 'Google Pay';
     case Gpaysafe = 'Gpaysafe';
@@ -3894,313 +3900,6 @@ final class FileCreateFromUrl
         }
         if ($this->tags !== null) {
             $data['tags'] = $this->tags;
-        }
-        return $data;
-    }
-}
-
-/** ApplicationInstance — Application instance object. */
-final class ApplicationInstance
-{
-    public function __construct(
-        public ?string $status = null,
-        public ?bool $isConfigured = null,
-        public ?array $settings = null,
-        public ?string $createdTime = null,
-        public ?string $updatedTime = null,
-        public ?array $links = null,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            status: $data['status'] ?? null,
-            isConfigured: $data['isConfigured'] ?? null,
-            settings: $data['settings'] ?? null,
-            createdTime: $data['createdTime'] ?? null,
-            updatedTime: $data['updatedTime'] ?? null,
-            links: $data['_links'] ?? null,
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        if ($this->status !== null) {
-            $data['status'] = $this->status;
-        }
-        if ($this->isConfigured !== null) {
-            $data['isConfigured'] = $this->isConfigured;
-        }
-        if ($this->settings !== null) {
-            $data['settings'] = $this->settings;
-        }
-        if ($this->createdTime !== null) {
-            $data['createdTime'] = $this->createdTime;
-        }
-        if ($this->updatedTime !== null) {
-            $data['updatedTime'] = $this->updatedTime;
-        }
-        if ($this->links !== null) {
-            $data['_links'] = $this->links;
-        }
-        return $data;
-    }
-}
-
-/** ApplicationInstanceConfiguration — Application instance configuration.  If the `configuredBy` field is set to `user`, only the user can change application settings.  If the `configuredBy` field is set to `application`, only the application itself can change settings. */
-final class ApplicationInstanceConfiguration
-{
-    public function __construct(
-        public array $settings,
-        public ?array $links = null,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            settings: $data['settings'],
-            links: $data['_links'] ?? null,
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        $data['settings'] = $this->settings;
-        if ($this->links !== null) {
-            $data['_links'] = $this->links;
-        }
-        return $data;
-    }
-}
-
-/** Application — Application object. */
-final class Application
-{
-    public function __construct(
-        public string $name,
-        public string $logoId,
-        public string $authorName,
-        public string $tagline,
-        public string $description,
-        public array $permissions,
-        public ?string $id = null,
-        public ?string $authorLogoId = null,
-        public ?string $status = null,
-        public ?string $configurationUrl = null,
-        public ?string $configuredBy = null,
-        public ?array $properties = null,
-        public ?string $createdTime = null,
-        public ?string $updatedTime = null,
-        public ?array $links = null,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            name: $data['name'],
-            logoId: $data['logoId'],
-            authorName: $data['authorName'],
-            tagline: $data['tagline'],
-            description: $data['description'],
-            permissions: $data['permissions'],
-            id: $data['id'] ?? null,
-            authorLogoId: $data['authorLogoId'] ?? null,
-            status: $data['status'] ?? null,
-            configurationUrl: $data['configurationUrl'] ?? null,
-            configuredBy: $data['configuredBy'] ?? null,
-            properties: $data['properties'] ?? null,
-            createdTime: $data['createdTime'] ?? null,
-            updatedTime: $data['updatedTime'] ?? null,
-            links: $data['_links'] ?? null,
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        $data['name'] = $this->name;
-        $data['logoId'] = $this->logoId;
-        $data['authorName'] = $this->authorName;
-        $data['tagline'] = $this->tagline;
-        $data['description'] = $this->description;
-        $data['permissions'] = $this->permissions;
-        if ($this->id !== null) {
-            $data['id'] = $this->id;
-        }
-        if ($this->authorLogoId !== null) {
-            $data['authorLogoId'] = $this->authorLogoId;
-        }
-        if ($this->status !== null) {
-            $data['status'] = $this->status;
-        }
-        if ($this->configurationUrl !== null) {
-            $data['configurationUrl'] = $this->configurationUrl;
-        }
-        if ($this->configuredBy !== null) {
-            $data['configuredBy'] = $this->configuredBy;
-        }
-        if ($this->properties !== null) {
-            $data['properties'] = $this->properties;
-        }
-        if ($this->createdTime !== null) {
-            $data['createdTime'] = $this->createdTime;
-        }
-        if ($this->updatedTime !== null) {
-            $data['updatedTime'] = $this->updatedTime;
-        }
-        if ($this->links !== null) {
-            $data['_links'] = $this->links;
-        }
-        return $data;
-    }
-}
-
-final class UserApplication
-{
-    public function __construct(
-        public string $name,
-        public string $logoId,
-        public string $authorName,
-        public string $tagline,
-        public string $description,
-        public array $permissions,
-        public ?string $id = null,
-        public ?string $authorLogoId = null,
-        public ?string $status = null,
-        public ?string $configurationUrl = null,
-        public ?string $configuredBy = null,
-        public ?array $properties = null,
-        public ?string $createdTime = null,
-        public ?string $updatedTime = null,
-        public ?array $links = null,
-        public mixed $embedded = null,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            name: $data['name'],
-            logoId: $data['logoId'],
-            authorName: $data['authorName'],
-            tagline: $data['tagline'],
-            description: $data['description'],
-            permissions: $data['permissions'],
-            id: $data['id'] ?? null,
-            authorLogoId: $data['authorLogoId'] ?? null,
-            status: $data['status'] ?? null,
-            configurationUrl: $data['configurationUrl'] ?? null,
-            configuredBy: $data['configuredBy'] ?? null,
-            properties: $data['properties'] ?? null,
-            createdTime: $data['createdTime'] ?? null,
-            updatedTime: $data['updatedTime'] ?? null,
-            links: $data['_links'] ?? null,
-            embedded: $data['_embedded'] ?? null,
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        $data['name'] = $this->name;
-        $data['logoId'] = $this->logoId;
-        $data['authorName'] = $this->authorName;
-        $data['tagline'] = $this->tagline;
-        $data['description'] = $this->description;
-        $data['permissions'] = $this->permissions;
-        if ($this->id !== null) {
-            $data['id'] = $this->id;
-        }
-        if ($this->authorLogoId !== null) {
-            $data['authorLogoId'] = $this->authorLogoId;
-        }
-        if ($this->status !== null) {
-            $data['status'] = $this->status;
-        }
-        if ($this->configurationUrl !== null) {
-            $data['configurationUrl'] = $this->configurationUrl;
-        }
-        if ($this->configuredBy !== null) {
-            $data['configuredBy'] = $this->configuredBy;
-        }
-        if ($this->properties !== null) {
-            $data['properties'] = $this->properties;
-        }
-        if ($this->createdTime !== null) {
-            $data['createdTime'] = $this->createdTime;
-        }
-        if ($this->updatedTime !== null) {
-            $data['updatedTime'] = $this->updatedTime;
-        }
-        if ($this->links !== null) {
-            $data['_links'] = $this->links;
-        }
-        if ($this->embedded !== null) {
-            $data['_embedded'] = $this->embedded;
-        }
-        return $data;
-    }
-}
-
-final class OwnerApplicationInstance
-{
-    public function __construct(
-        public ?string $status = null,
-        public ?bool $isConfigured = null,
-        public ?array $settings = null,
-        public ?string $createdTime = null,
-        public ?string $updatedTime = null,
-        public ?array $links = null,
-        public ?string $organizationId = null,
-        public ?string $token = null,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            status: $data['status'] ?? null,
-            isConfigured: $data['isConfigured'] ?? null,
-            settings: $data['settings'] ?? null,
-            createdTime: $data['createdTime'] ?? null,
-            updatedTime: $data['updatedTime'] ?? null,
-            links: $data['_links'] ?? null,
-            organizationId: $data['organizationId'] ?? null,
-            token: $data['token'] ?? null,
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        if ($this->status !== null) {
-            $data['status'] = $this->status;
-        }
-        if ($this->isConfigured !== null) {
-            $data['isConfigured'] = $this->isConfigured;
-        }
-        if ($this->settings !== null) {
-            $data['settings'] = $this->settings;
-        }
-        if ($this->createdTime !== null) {
-            $data['createdTime'] = $this->createdTime;
-        }
-        if ($this->updatedTime !== null) {
-            $data['updatedTime'] = $this->updatedTime;
-        }
-        if ($this->links !== null) {
-            $data['_links'] = $this->links;
-        }
-        if ($this->organizationId !== null) {
-            $data['organizationId'] = $this->organizationId;
-        }
-        if ($this->token !== null) {
-            $data['token'] = $this->token;
         }
         return $data;
     }
@@ -6651,6 +6350,14 @@ final class KycRequestDocument
     }
 }
 
+/** KycDocumentMatchLevels — Document verification level. */
+enum KycDocumentMatchLevels: int
+{
+    case _1 = 1;
+    case _2 = 2;
+    case _3 = 3;
+}
+
 /** KycSubtypeRestrictions — Document subtypes that are prohibited for `identityProof`, `addressProof`, `fundsProof`, and `purchaseProof`. This object does not include `credit-file-proof` because it has no subtypes. */
 final class KycSubtypeRestrictions
 {
@@ -6701,7 +6408,7 @@ final class KycRequest
         public ?string $status = null,
         public ?string $redirectUrl = null,
         public ?string $reason = null,
-        public ?float $matchLevel = null,
+        public ?KycDocumentMatchLevels $matchLevel = null,
         public ?int $revision = null,
         public ?KycSubtypeRestrictions $subtypeRestrictions = null,
         public ?string $expirationTime = null,
@@ -6721,7 +6428,7 @@ final class KycRequest
             status: $data['status'] ?? null,
             redirectUrl: $data['redirectUrl'] ?? null,
             reason: $data['reason'] ?? null,
-            matchLevel: $data['matchLevel'] ?? null,
+            matchLevel: isset($data['matchLevel']) ? KycDocumentMatchLevels::from($data['matchLevel']) : null,
             revision: $data['revision'] ?? null,
             subtypeRestrictions: isset($data['subtypeRestrictions']) ? KycSubtypeRestrictions::fromArray($data['subtypeRestrictions']) : null,
             expirationTime: $data['expirationTime'] ?? null,
@@ -6750,7 +6457,7 @@ final class KycRequest
             $data['reason'] = $this->reason;
         }
         if ($this->matchLevel !== null) {
-            $data['matchLevel'] = $this->matchLevel;
+            $data['matchLevel'] = $this->matchLevel->value;
         }
         if ($this->revision !== null) {
             $data['revision'] = $this->revision;
@@ -7054,7 +6761,7 @@ final class ProofOfIdentityKycDocument
         public ?string $notes = null,
         public ?array $tags = null,
         public ?string $reason = null,
-        public ?float $matchLevel = null,
+        public ?KycDocumentMatchLevels $matchLevel = null,
         public ?int $revision = null,
         public mixed $documentMatches = null,
         public mixed $parsedData = null,
@@ -7085,7 +6792,7 @@ final class ProofOfIdentityKycDocument
             notes: $data['notes'] ?? null,
             tags: isset($data['tags']) ? array_map(static fn ($item) => Tag::fromArray($item), $data['tags']) : null,
             reason: $data['reason'] ?? null,
-            matchLevel: $data['matchLevel'] ?? null,
+            matchLevel: isset($data['matchLevel']) ? KycDocumentMatchLevels::from($data['matchLevel']) : null,
             revision: $data['revision'] ?? null,
             documentMatches: $data['documentMatches'] ?? null,
             parsedData: $data['parsedData'] ?? null,
@@ -7145,7 +6852,7 @@ final class ProofOfIdentityKycDocument
             $data['reason'] = $this->reason;
         }
         if ($this->matchLevel !== null) {
-            $data['matchLevel'] = $this->matchLevel;
+            $data['matchLevel'] = $this->matchLevel->value;
         }
         if ($this->revision !== null) {
             $data['revision'] = $this->revision;
@@ -7300,7 +7007,7 @@ final class ProofOfAddressKycDocument
         public ?string $notes = null,
         public ?array $tags = null,
         public ?string $reason = null,
-        public ?float $matchLevel = null,
+        public ?KycDocumentMatchLevels $matchLevel = null,
         public ?int $revision = null,
         public mixed $documentMatches = null,
         public mixed $parsedData = null,
@@ -7331,7 +7038,7 @@ final class ProofOfAddressKycDocument
             notes: $data['notes'] ?? null,
             tags: isset($data['tags']) ? array_map(static fn ($item) => Tag::fromArray($item), $data['tags']) : null,
             reason: $data['reason'] ?? null,
-            matchLevel: $data['matchLevel'] ?? null,
+            matchLevel: isset($data['matchLevel']) ? KycDocumentMatchLevels::from($data['matchLevel']) : null,
             revision: $data['revision'] ?? null,
             documentMatches: $data['documentMatches'] ?? null,
             parsedData: $data['parsedData'] ?? null,
@@ -7391,7 +7098,7 @@ final class ProofOfAddressKycDocument
             $data['reason'] = $this->reason;
         }
         if ($this->matchLevel !== null) {
-            $data['matchLevel'] = $this->matchLevel;
+            $data['matchLevel'] = $this->matchLevel->value;
         }
         if ($this->revision !== null) {
             $data['revision'] = $this->revision;
@@ -7470,7 +7177,7 @@ final class ProofOfFundsKycDocument
         public ?string $notes = null,
         public ?array $tags = null,
         public ?string $reason = null,
-        public ?float $matchLevel = null,
+        public ?KycDocumentMatchLevels $matchLevel = null,
         public ?array $settings = null,
         public ?int $revision = null,
         public mixed $documentMatches = null,
@@ -7501,7 +7208,7 @@ final class ProofOfFundsKycDocument
             notes: $data['notes'] ?? null,
             tags: isset($data['tags']) ? array_map(static fn ($item) => Tag::fromArray($item), $data['tags']) : null,
             reason: $data['reason'] ?? null,
-            matchLevel: $data['matchLevel'] ?? null,
+            matchLevel: isset($data['matchLevel']) ? KycDocumentMatchLevels::from($data['matchLevel']) : null,
             settings: $data['settings'] ?? null,
             revision: $data['revision'] ?? null,
             documentMatches: $data['documentMatches'] ?? null,
@@ -7561,7 +7268,7 @@ final class ProofOfFundsKycDocument
             $data['reason'] = $this->reason;
         }
         if ($this->matchLevel !== null) {
-            $data['matchLevel'] = $this->matchLevel;
+            $data['matchLevel'] = $this->matchLevel->value;
         }
         if ($this->settings !== null) {
             $data['settings'] = $this->settings;
@@ -7645,7 +7352,7 @@ final class ProofOfPurchaseKycDocument
         public ?string $notes = null,
         public ?array $tags = null,
         public ?string $reason = null,
-        public ?float $matchLevel = null,
+        public ?KycDocumentMatchLevels $matchLevel = null,
         public ?array $settings = null,
         public ?int $revision = null,
         public mixed $documentMatches = null,
@@ -7676,7 +7383,7 @@ final class ProofOfPurchaseKycDocument
             notes: $data['notes'] ?? null,
             tags: isset($data['tags']) ? array_map(static fn ($item) => Tag::fromArray($item), $data['tags']) : null,
             reason: $data['reason'] ?? null,
-            matchLevel: $data['matchLevel'] ?? null,
+            matchLevel: isset($data['matchLevel']) ? KycDocumentMatchLevels::from($data['matchLevel']) : null,
             settings: $data['settings'] ?? null,
             revision: $data['revision'] ?? null,
             documentMatches: $data['documentMatches'] ?? null,
@@ -7736,7 +7443,7 @@ final class ProofOfPurchaseKycDocument
             $data['reason'] = $this->reason;
         }
         if ($this->matchLevel !== null) {
-            $data['matchLevel'] = $this->matchLevel;
+            $data['matchLevel'] = $this->matchLevel->value;
         }
         if ($this->settings !== null) {
             $data['settings'] = $this->settings;
@@ -7914,7 +7621,7 @@ final class ProofOfCreditFileKycDocument
         public ?string $notes = null,
         public ?array $tags = null,
         public ?string $reason = null,
-        public ?float $matchLevel = null,
+        public ?KycDocumentMatchLevels $matchLevel = null,
         public ?array $settings = null,
         public ?int $revision = null,
         public mixed $documentMatches = null,
@@ -7945,7 +7652,7 @@ final class ProofOfCreditFileKycDocument
             notes: $data['notes'] ?? null,
             tags: isset($data['tags']) ? array_map(static fn ($item) => Tag::fromArray($item), $data['tags']) : null,
             reason: $data['reason'] ?? null,
-            matchLevel: $data['matchLevel'] ?? null,
+            matchLevel: isset($data['matchLevel']) ? KycDocumentMatchLevels::from($data['matchLevel']) : null,
             settings: $data['settings'] ?? null,
             revision: $data['revision'] ?? null,
             documentMatches: $data['documentMatches'] ?? null,
@@ -8005,7 +7712,7 @@ final class ProofOfCreditFileKycDocument
             $data['reason'] = $this->reason;
         }
         if ($this->matchLevel !== null) {
-            $data['matchLevel'] = $this->matchLevel;
+            $data['matchLevel'] = $this->matchLevel->value;
         }
         if ($this->settings !== null) {
             $data['settings'] = $this->settings;
@@ -9157,7 +8864,10 @@ enum AlternativePaymentMethods: string
     case EZeeWallet = 'eZeeWallet';
     case FasterPay = 'FasterPay';
     case Flexepin = 'Flexepin';
+    case FyntraApplePay = 'Fyntra-Apple-Pay';
+    case FyntraCard = 'Fyntra-Card';
     case FyntraCheckout = 'Fyntra-Checkout';
+    case FyntraGooglePay = 'Fyntra-Google-Pay';
     case Giropay = 'Giropay';
     case Gpaysafe = 'Gpaysafe';
     case GooglePay = 'Google Pay';
@@ -9371,7 +9081,7 @@ final class AlternativeInstrument
     }
 }
 
-/** PaymentInstrument is a discriminated union ('method'): payment-card -> PaymentCard, ach -> BankAccount, paypal -> PayPalAccount, Khelocard -> AlternativeInstrument, cash -> AlternativeInstrument, check -> AlternativeInstrument, AdvCash -> AlternativeInstrument, Alfa-click -> AlternativeInstrument, Alipay -> AlternativeInstrument, AstroPay Card -> AlternativeInstrument, AstroPay-GO -> AlternativeInstrument, BankReferenced -> AlternativeInstrument, bank-transfer -> AlternativeInstrument, bank-transfer-2 -> AlternativeInstrument, bank-transfer-3 -> AlternativeInstrument, bank-transfer-4 -> AlternativeInstrument, bank-transfer-5 -> AlternativeInstrument, bank-transfer-6 -> AlternativeInstrument, bank-transfer-7 -> AlternativeInstrument, bank-transfer-8 -> AlternativeInstrument, bank-transfer-9 -> AlternativeInstrument, Baloto -> AlternativeInstrument, Beeline -> AlternativeInstrument, Belfius-direct-net -> AlternativeInstrument, bitcoin -> AlternativeInstrument, Bizum -> AlternativeInstrument, Boleto -> AlternativeInstrument, cash-deposit -> AlternativeInstrument, CASHlib -> AlternativeInstrument, CashToCode -> AlternativeInstrument, China UnionPay -> AlternativeInstrument, Cleo -> AlternativeInstrument, CODVoucher -> AlternativeInstrument, Commas-Checkout -> AlternativeInstrument, Conekta-oxxo -> AlternativeInstrument, Cupon-de-pagos -> AlternativeInstrument, cryptocurrency -> AlternativeInstrument, domestic-cards -> AlternativeInstrument, ecoPayz -> AlternativeInstrument, ecoVoucher -> AlternativeInstrument, Efecty -> AlternativeInstrument, EPS -> AlternativeInstrument, ePay.bg -> AlternativeInstrument, eZeeWallet -> AlternativeInstrument, FasterPay -> AlternativeInstrument, Flexepin -> AlternativeInstrument, Fyntra-Checkout -> AlternativeInstrument, Giropay -> AlternativeInstrument, Gpaysafe -> AlternativeInstrument, Google Pay -> AlternativeInstrument, iDebit -> AlternativeInstrument, iDEAL -> AlternativeInstrument, ING-homepay -> AlternativeInstrument, INOVAPAY-pin -> AlternativeInstrument, INOVAPAY-wallet -> AlternativeInstrument, InstaDebit -> AlternativeInstrument, instant-bank-transfer -> AlternativeInstrument, InstantPayments -> AlternativeInstrument, Interac -> AlternativeInstrument, Interac-online -> AlternativeInstrument, Interac-eTransfer -> AlternativeInstrument, invoice -> AlternativeInstrument, iWallet -> AlternativeInstrument, Jeton -> AlternativeInstrument, jpay -> AlternativeInstrument, Klarna -> AlternativeInstrument, KNOT -> AlternativeInstrument, loonie -> AlternativeInstrument, Matrix -> AlternativeInstrument, MaxiCash -> AlternativeInstrument, Megafon -> AlternativeInstrument, MiFinity-eWallet -> AlternativeInstrument, miscellaneous -> AlternativeInstrument, Bancontact -> AlternativeInstrument, Bancontact-mobile -> AlternativeInstrument, MTS -> AlternativeInstrument, MuchBetter -> AlternativeInstrument, Multibanco -> AlternativeInstrument, Neosurf -> AlternativeInstrument, Netbanking -> AlternativeInstrument, Neteller -> AlternativeInstrument, Nordea-Solo -> AlternativeInstrument, OchaPay -> AlternativeInstrument, online-bank-transfer -> AlternativeInstrument, Onlineueberweisen -> AlternativeInstrument, oriental-wallet -> AlternativeInstrument, OXXO -> AlternativeInstrument, P24 -> AlternativeInstrument, Pagadito -> AlternativeInstrument, PagoEffectivo -> AlternativeInstrument, Pagsmile-deposit-express -> AlternativeInstrument, Pagsmile-lottery -> AlternativeInstrument, PayCash -> AlternativeInstrument, Payeer -> AlternativeInstrument, PaymentAsia-crypto -> AlternativeInstrument, Paymero -> AlternativeInstrument, Perfect-money -> AlternativeInstrument, Piastrix -> AlternativeInstrument, plaid-account -> AlternativeInstrument, PayTabs -> AlternativeInstrument, Paysafecard -> AlternativeInstrument, Paysafecash -> AlternativeInstrument, Pay4Fun -> AlternativeInstrument, Paynote -> AlternativeInstrument, PinPay -> AlternativeInstrument, phone -> AlternativeInstrument, PhonePe -> AlternativeInstrument, POLi -> AlternativeInstrument, PostFinance-card -> AlternativeInstrument, PostFinance-e-finance -> AlternativeInstrument, QIWI -> AlternativeInstrument, QPay -> AlternativeInstrument, QQPay -> AlternativeInstrument, rapyd-checkout -> AlternativeInstrument, Resurs -> AlternativeInstrument, SafetyPay -> AlternativeInstrument, SEPA -> AlternativeInstrument, Skrill -> AlternativeInstrument, Skrill Rapid Transfer -> AlternativeInstrument, SMSVoucher -> AlternativeInstrument, Sofort -> AlternativeInstrument, SparkPay -> AlternativeInstrument, swift-dbt -> AlternativeInstrument, Tele2 -> AlternativeInstrument, Terminaly-RF -> AlternativeInstrument, Thunes-Checkout -> AlternativeInstrument, ToditoCash-card -> AlternativeInstrument, Trustly -> AlternativeInstrument, UPayCard -> AlternativeInstrument, UPI -> AlternativeInstrument, USD-coin -> AlternativeInstrument, VCreditos -> AlternativeInstrument, VenusPoint -> AlternativeInstrument, voucher -> AlternativeInstrument, voucher-2 -> AlternativeInstrument, voucher-3 -> AlternativeInstrument, voucher-4 -> AlternativeInstrument, Webmoney -> AlternativeInstrument, Webpay -> AlternativeInstrument, Webpay-2 -> AlternativeInstrument, Webpay Card -> AlternativeInstrument, WeChat Pay -> AlternativeInstrument, XPay-P2P -> AlternativeInstrument, XPay-QR -> AlternativeInstrument, Yandex-money -> AlternativeInstrument, Zotapay -> AlternativeInstrument, Zimpler -> AlternativeInstrument. */
+/** PaymentInstrument is a discriminated union ('method'): payment-card -> PaymentCard, ach -> BankAccount, paypal -> PayPalAccount, Khelocard -> AlternativeInstrument, cash -> AlternativeInstrument, check -> AlternativeInstrument, AdvCash -> AlternativeInstrument, Alfa-click -> AlternativeInstrument, Alipay -> AlternativeInstrument, AstroPay Card -> AlternativeInstrument, AstroPay-GO -> AlternativeInstrument, BankReferenced -> AlternativeInstrument, bank-transfer -> AlternativeInstrument, bank-transfer-2 -> AlternativeInstrument, bank-transfer-3 -> AlternativeInstrument, bank-transfer-4 -> AlternativeInstrument, bank-transfer-5 -> AlternativeInstrument, bank-transfer-6 -> AlternativeInstrument, bank-transfer-7 -> AlternativeInstrument, bank-transfer-8 -> AlternativeInstrument, bank-transfer-9 -> AlternativeInstrument, Baloto -> AlternativeInstrument, Beeline -> AlternativeInstrument, Belfius-direct-net -> AlternativeInstrument, bitcoin -> AlternativeInstrument, Bizum -> AlternativeInstrument, Boleto -> AlternativeInstrument, cash-deposit -> AlternativeInstrument, CASHlib -> AlternativeInstrument, CashToCode -> AlternativeInstrument, China UnionPay -> AlternativeInstrument, Cleo -> AlternativeInstrument, CODVoucher -> AlternativeInstrument, Commas-Checkout -> AlternativeInstrument, Conekta-oxxo -> AlternativeInstrument, Cupon-de-pagos -> AlternativeInstrument, cryptocurrency -> AlternativeInstrument, domestic-cards -> AlternativeInstrument, ecoPayz -> AlternativeInstrument, ecoVoucher -> AlternativeInstrument, Efecty -> AlternativeInstrument, EPS -> AlternativeInstrument, ePay.bg -> AlternativeInstrument, eZeeWallet -> AlternativeInstrument, FasterPay -> AlternativeInstrument, Flexepin -> AlternativeInstrument, Fyntra-Apple-Pay -> AlternativeInstrument, Fyntra-Card -> AlternativeInstrument, Fyntra-Checkout -> AlternativeInstrument, Fyntra-Google-Pay -> AlternativeInstrument, Giropay -> AlternativeInstrument, Gpaysafe -> AlternativeInstrument, Google Pay -> AlternativeInstrument, iDebit -> AlternativeInstrument, iDEAL -> AlternativeInstrument, ING-homepay -> AlternativeInstrument, INOVAPAY-pin -> AlternativeInstrument, INOVAPAY-wallet -> AlternativeInstrument, InstaDebit -> AlternativeInstrument, instant-bank-transfer -> AlternativeInstrument, InstantPayments -> AlternativeInstrument, Interac -> AlternativeInstrument, Interac-online -> AlternativeInstrument, Interac-eTransfer -> AlternativeInstrument, invoice -> AlternativeInstrument, iWallet -> AlternativeInstrument, Jeton -> AlternativeInstrument, jpay -> AlternativeInstrument, Klarna -> AlternativeInstrument, KNOT -> AlternativeInstrument, loonie -> AlternativeInstrument, Matrix -> AlternativeInstrument, MaxiCash -> AlternativeInstrument, Megafon -> AlternativeInstrument, MiFinity-eWallet -> AlternativeInstrument, miscellaneous -> AlternativeInstrument, Bancontact -> AlternativeInstrument, Bancontact-mobile -> AlternativeInstrument, MTS -> AlternativeInstrument, MuchBetter -> AlternativeInstrument, Multibanco -> AlternativeInstrument, Neosurf -> AlternativeInstrument, Netbanking -> AlternativeInstrument, Neteller -> AlternativeInstrument, Nordea-Solo -> AlternativeInstrument, OchaPay -> AlternativeInstrument, online-bank-transfer -> AlternativeInstrument, Onlineueberweisen -> AlternativeInstrument, oriental-wallet -> AlternativeInstrument, OXXO -> AlternativeInstrument, P24 -> AlternativeInstrument, Pagadito -> AlternativeInstrument, PagoEffectivo -> AlternativeInstrument, Pagsmile-deposit-express -> AlternativeInstrument, Pagsmile-lottery -> AlternativeInstrument, PayCash -> AlternativeInstrument, Payeer -> AlternativeInstrument, PaymentAsia-crypto -> AlternativeInstrument, Paymero -> AlternativeInstrument, Perfect-money -> AlternativeInstrument, Piastrix -> AlternativeInstrument, plaid-account -> AlternativeInstrument, PayTabs -> AlternativeInstrument, Paysafecard -> AlternativeInstrument, Paysafecash -> AlternativeInstrument, Pay4Fun -> AlternativeInstrument, Paynote -> AlternativeInstrument, PinPay -> AlternativeInstrument, phone -> AlternativeInstrument, PhonePe -> AlternativeInstrument, POLi -> AlternativeInstrument, PostFinance-card -> AlternativeInstrument, PostFinance-e-finance -> AlternativeInstrument, QIWI -> AlternativeInstrument, QPay -> AlternativeInstrument, QQPay -> AlternativeInstrument, rapyd-checkout -> AlternativeInstrument, Resurs -> AlternativeInstrument, SafetyPay -> AlternativeInstrument, SEPA -> AlternativeInstrument, Skrill -> AlternativeInstrument, Skrill Rapid Transfer -> AlternativeInstrument, SMSVoucher -> AlternativeInstrument, Sofort -> AlternativeInstrument, SparkPay -> AlternativeInstrument, swift-dbt -> AlternativeInstrument, Tele2 -> AlternativeInstrument, Terminaly-RF -> AlternativeInstrument, Thunes-Checkout -> AlternativeInstrument, ToditoCash-card -> AlternativeInstrument, Trustly -> AlternativeInstrument, UPayCard -> AlternativeInstrument, UPI -> AlternativeInstrument, USD-coin -> AlternativeInstrument, VCreditos -> AlternativeInstrument, VenusPoint -> AlternativeInstrument, voucher -> AlternativeInstrument, voucher-2 -> AlternativeInstrument, voucher-3 -> AlternativeInstrument, voucher-4 -> AlternativeInstrument, Webmoney -> AlternativeInstrument, Webpay -> AlternativeInstrument, Webpay-2 -> AlternativeInstrument, Webpay Card -> AlternativeInstrument, WeChat Pay -> AlternativeInstrument, XPay-P2P -> AlternativeInstrument, XPay-QR -> AlternativeInstrument, Yandex-money -> AlternativeInstrument, Zotapay -> AlternativeInstrument, Zimpler -> AlternativeInstrument. */
 function unmarshalPaymentInstrument(array $data): mixed
 {
     return match ($data['method'] ?? null) {
@@ -9421,7 +9131,10 @@ function unmarshalPaymentInstrument(array $data): mixed
         'eZeeWallet' => AlternativeInstrument::fromArray($data),
         'FasterPay' => AlternativeInstrument::fromArray($data),
         'Flexepin' => AlternativeInstrument::fromArray($data),
+        'Fyntra-Apple-Pay' => AlternativeInstrument::fromArray($data),
+        'Fyntra-Card' => AlternativeInstrument::fromArray($data),
         'Fyntra-Checkout' => AlternativeInstrument::fromArray($data),
+        'Fyntra-Google-Pay' => AlternativeInstrument::fromArray($data),
         'Giropay' => AlternativeInstrument::fromArray($data),
         'Gpaysafe' => AlternativeInstrument::fromArray($data),
         'Google Pay' => AlternativeInstrument::fromArray($data),
@@ -12102,7 +11815,7 @@ final class ReadyToPayKlarnaMethod
     }
 }
 
-/** ReadyToPayMethods is a discriminated union ('method'): payment-card -> ReadyToPayPaymentCardMethod, ach -> ReadyToPayAchMethod, cash -> ReadyToPayGenericMethod, check -> ReadyToPayGenericMethod, paypal -> ReadyToPayPayPalMethod, AdvCash -> ReadyToPayGenericMethod, Alfa-click -> ReadyToPayGenericMethod, Alipay -> ReadyToPayGenericMethod, AstroPay Card -> ReadyToPayGenericMethod, AstroPay-GO -> ReadyToPayGenericMethod, BankReferenced -> ReadyToPayGenericMethod, bank-transfer -> ReadyToPayGenericMethod, bank-transfer-2 -> ReadyToPayGenericMethod, bank-transfer-3 -> ReadyToPayGenericMethod, bank-transfer-4 -> ReadyToPayGenericMethod, bank-transfer-5 -> ReadyToPayGenericMethod, bank-transfer-6 -> ReadyToPayGenericMethod, bank-transfer-7 -> ReadyToPayGenericMethod, bank-transfer-8 -> ReadyToPayGenericMethod, bank-transfer-9 -> ReadyToPayGenericMethod, Baloto -> ReadyToPayGenericMethod, Beeline -> ReadyToPayGenericMethod, Belfius-direct-net -> ReadyToPayGenericMethod, bitcoin -> ReadyToPayGenericMethod, Bizum -> ReadyToPayGenericMethod, Boleto -> ReadyToPayGenericMethod, cash-deposit -> ReadyToPayGenericMethod, CASHlib -> ReadyToPayGenericMethod, CashToCode -> ReadyToPayGenericMethod, China UnionPay -> ReadyToPayGenericMethod, Cleo -> ReadyToPayGenericMethod, CODVoucher -> ReadyToPayGenericMethod, Commas-Checkout -> ReadyToPayGenericMethod, Conekta-oxxo -> ReadyToPayGenericMethod, Cupon-de-pagos -> ReadyToPayGenericMethod, cryptocurrency -> ReadyToPayGenericMethod, domestic-cards -> ReadyToPayGenericMethod, echeck -> ReadyToPayGenericMethod, ecoPayz -> ReadyToPayGenericMethod, ecoVoucher -> ReadyToPayGenericMethod, Efecty -> ReadyToPayGenericMethod, EPS -> ReadyToPayGenericMethod, ePay.bg -> ReadyToPayGenericMethod, eZeeWallet -> ReadyToPayGenericMethod, FasterPay -> ReadyToPayGenericMethod, Flexepin -> ReadyToPayGenericMethod, Fyntra-Checkout -> ReadyToPayGenericMethod, Giropay -> ReadyToPayGenericMethod, Gpaysafe -> ReadyToPayGenericMethod, Google Pay -> ReadyToPayGenericMethod, iDebit -> ReadyToPayGenericMethod, iDEAL -> ReadyToPayGenericMethod, ING-homepay -> ReadyToPayGenericMethod, INOVAPAY-pin -> ReadyToPayGenericMethod, INOVAPAY-wallet -> ReadyToPayGenericMethod, InstaDebit -> ReadyToPayGenericMethod, instant-bank-transfer -> ReadyToPayGenericMethod, InstantPayments -> ReadyToPayGenericMethod, Interac -> ReadyToPayGenericMethod, Interac-online -> ReadyToPayGenericMethod, Interac-eTransfer -> ReadyToPayGenericMethod, invoice -> ReadyToPayGenericMethod, iWallet -> ReadyToPayGenericMethod, Jeton -> ReadyToPayGenericMethod, jpay -> ReadyToPayGenericMethod, Khelocard -> ReadyToPayGenericMethod, Klarna -> ReadyToPayKlarnaMethod, KNOT -> ReadyToPayGenericMethod, loonie -> ReadyToPayGenericMethod, Matrix -> ReadyToPayGenericMethod, MaxiCash -> ReadyToPayGenericMethod, Megafon -> ReadyToPayGenericMethod, MiFinity-eWallet -> ReadyToPayGenericMethod, miscellaneous -> ReadyToPayGenericMethod, Bancontact -> ReadyToPayGenericMethod, Bancontact-mobile -> ReadyToPayGenericMethod, MTS -> ReadyToPayGenericMethod, MuchBetter -> ReadyToPayGenericMethod, Multibanco -> ReadyToPayGenericMethod, Neosurf -> ReadyToPayGenericMethod, Netbanking -> ReadyToPayGenericMethod, Neteller -> ReadyToPayGenericMethod, Nordea-Solo -> ReadyToPayGenericMethod, OchaPay -> ReadyToPayGenericMethod, online-bank-transfer -> ReadyToPayGenericMethod, Onlineueberweisen -> ReadyToPayGenericMethod, oriental-wallet -> ReadyToPayGenericMethod, OXXO -> ReadyToPayGenericMethod, P24 -> ReadyToPayGenericMethod, Pagadito -> ReadyToPayGenericMethod, PagoEffectivo -> ReadyToPayGenericMethod, Pagsmile-deposit-express -> ReadyToPayGenericMethod, Pagsmile-lottery -> ReadyToPayGenericMethod, PayCash -> ReadyToPayGenericMethod, Payeer -> ReadyToPayGenericMethod, PaymentAsia-crypto -> ReadyToPayGenericMethod, Paymero -> ReadyToPayGenericMethod, Perfect-money -> ReadyToPayGenericMethod, Piastrix -> ReadyToPayGenericMethod, plaid-account -> ReadyToPayGenericMethod, PayTabs -> ReadyToPayGenericMethod, Paysafecard -> ReadyToPayGenericMethod, Paysafecash -> ReadyToPayGenericMethod, Pay4Fun -> ReadyToPayGenericMethod, Paynote -> ReadyToPayGenericMethod, PinPay -> ReadyToPayGenericMethod, phone -> ReadyToPayGenericMethod, PhonePe -> ReadyToPayGenericMethod, POLi -> ReadyToPayGenericMethod, PostFinance-card -> ReadyToPayGenericMethod, PostFinance-e-finance -> ReadyToPayGenericMethod, QIWI -> ReadyToPayGenericMethod, QPay -> ReadyToPayGenericMethod, QQPay -> ReadyToPayGenericMethod, rapyd-checkout -> ReadyToPayGenericMethod, Resurs -> ReadyToPayGenericMethod, SafetyPay -> ReadyToPayGenericMethod, SEPA -> ReadyToPayGenericMethod, Skrill -> ReadyToPayGenericMethod, Skrill Rapid Transfer -> ReadyToPayGenericMethod, SMSVoucher -> ReadyToPayGenericMethod, Sofort -> ReadyToPayGenericMethod, SparkPay -> ReadyToPayGenericMethod, swift-dbt -> ReadyToPayGenericMethod, Tele2 -> ReadyToPayGenericMethod, Terminaly-RF -> ReadyToPayGenericMethod, Thunes-Checkout -> ReadyToPayGenericMethod, ToditoCash-card -> ReadyToPayGenericMethod, Trustly -> ReadyToPayGenericMethod, UPayCard -> ReadyToPayGenericMethod, UPI -> ReadyToPayGenericMethod, USD-coin -> ReadyToPayGenericMethod, VCreditos -> ReadyToPayGenericMethod, VenusPoint -> ReadyToPayGenericMethod, voucher -> ReadyToPayGenericMethod, voucher-2 -> ReadyToPayGenericMethod, voucher-3 -> ReadyToPayGenericMethod, voucher-4 -> ReadyToPayGenericMethod, Webmoney -> ReadyToPayGenericMethod, Webpay -> ReadyToPayGenericMethod, Webpay-2 -> ReadyToPayGenericMethod, Webpay Card -> ReadyToPayGenericMethod, WeChat Pay -> ReadyToPayGenericMethod, XPay-P2P -> ReadyToPayGenericMethod, XPay-QR -> ReadyToPayGenericMethod, Yandex-money -> ReadyToPayGenericMethod, Zotapay -> ReadyToPayGenericMethod, Zimpler -> ReadyToPayGenericMethod. */
+/** ReadyToPayMethods is a discriminated union ('method'): payment-card -> ReadyToPayPaymentCardMethod, ach -> ReadyToPayAchMethod, cash -> ReadyToPayGenericMethod, check -> ReadyToPayGenericMethod, paypal -> ReadyToPayPayPalMethod, AdvCash -> ReadyToPayGenericMethod, Alfa-click -> ReadyToPayGenericMethod, Alipay -> ReadyToPayGenericMethod, AstroPay Card -> ReadyToPayGenericMethod, AstroPay-GO -> ReadyToPayGenericMethod, BankReferenced -> ReadyToPayGenericMethod, bank-transfer -> ReadyToPayGenericMethod, bank-transfer-2 -> ReadyToPayGenericMethod, bank-transfer-3 -> ReadyToPayGenericMethod, bank-transfer-4 -> ReadyToPayGenericMethod, bank-transfer-5 -> ReadyToPayGenericMethod, bank-transfer-6 -> ReadyToPayGenericMethod, bank-transfer-7 -> ReadyToPayGenericMethod, bank-transfer-8 -> ReadyToPayGenericMethod, bank-transfer-9 -> ReadyToPayGenericMethod, Baloto -> ReadyToPayGenericMethod, Beeline -> ReadyToPayGenericMethod, Belfius-direct-net -> ReadyToPayGenericMethod, bitcoin -> ReadyToPayGenericMethod, Bizum -> ReadyToPayGenericMethod, Boleto -> ReadyToPayGenericMethod, cash-deposit -> ReadyToPayGenericMethod, CASHlib -> ReadyToPayGenericMethod, CashToCode -> ReadyToPayGenericMethod, China UnionPay -> ReadyToPayGenericMethod, Cleo -> ReadyToPayGenericMethod, CODVoucher -> ReadyToPayGenericMethod, Commas-Checkout -> ReadyToPayGenericMethod, Conekta-oxxo -> ReadyToPayGenericMethod, Cupon-de-pagos -> ReadyToPayGenericMethod, cryptocurrency -> ReadyToPayGenericMethod, domestic-cards -> ReadyToPayGenericMethod, echeck -> ReadyToPayGenericMethod, ecoPayz -> ReadyToPayGenericMethod, ecoVoucher -> ReadyToPayGenericMethod, Efecty -> ReadyToPayGenericMethod, EPS -> ReadyToPayGenericMethod, ePay.bg -> ReadyToPayGenericMethod, eZeeWallet -> ReadyToPayGenericMethod, FasterPay -> ReadyToPayGenericMethod, Flexepin -> ReadyToPayGenericMethod, Fyntra-Apple-Pay -> ReadyToPayGenericMethod, Fyntra-Card -> ReadyToPayGenericMethod, Fyntra-Checkout -> ReadyToPayGenericMethod, Fyntra-Google-Pay -> ReadyToPayGenericMethod, Giropay -> ReadyToPayGenericMethod, Gpaysafe -> ReadyToPayGenericMethod, Google Pay -> ReadyToPayGenericMethod, iDebit -> ReadyToPayGenericMethod, iDEAL -> ReadyToPayGenericMethod, ING-homepay -> ReadyToPayGenericMethod, INOVAPAY-pin -> ReadyToPayGenericMethod, INOVAPAY-wallet -> ReadyToPayGenericMethod, InstaDebit -> ReadyToPayGenericMethod, instant-bank-transfer -> ReadyToPayGenericMethod, InstantPayments -> ReadyToPayGenericMethod, Interac -> ReadyToPayGenericMethod, Interac-online -> ReadyToPayGenericMethod, Interac-eTransfer -> ReadyToPayGenericMethod, invoice -> ReadyToPayGenericMethod, iWallet -> ReadyToPayGenericMethod, Jeton -> ReadyToPayGenericMethod, jpay -> ReadyToPayGenericMethod, Khelocard -> ReadyToPayGenericMethod, Klarna -> ReadyToPayKlarnaMethod, KNOT -> ReadyToPayGenericMethod, loonie -> ReadyToPayGenericMethod, Matrix -> ReadyToPayGenericMethod, MaxiCash -> ReadyToPayGenericMethod, Megafon -> ReadyToPayGenericMethod, MiFinity-eWallet -> ReadyToPayGenericMethod, miscellaneous -> ReadyToPayGenericMethod, Bancontact -> ReadyToPayGenericMethod, Bancontact-mobile -> ReadyToPayGenericMethod, MTS -> ReadyToPayGenericMethod, MuchBetter -> ReadyToPayGenericMethod, Multibanco -> ReadyToPayGenericMethod, Neosurf -> ReadyToPayGenericMethod, Netbanking -> ReadyToPayGenericMethod, Neteller -> ReadyToPayGenericMethod, Nordea-Solo -> ReadyToPayGenericMethod, OchaPay -> ReadyToPayGenericMethod, online-bank-transfer -> ReadyToPayGenericMethod, Onlineueberweisen -> ReadyToPayGenericMethod, oriental-wallet -> ReadyToPayGenericMethod, OXXO -> ReadyToPayGenericMethod, P24 -> ReadyToPayGenericMethod, Pagadito -> ReadyToPayGenericMethod, PagoEffectivo -> ReadyToPayGenericMethod, Pagsmile-deposit-express -> ReadyToPayGenericMethod, Pagsmile-lottery -> ReadyToPayGenericMethod, PayCash -> ReadyToPayGenericMethod, Payeer -> ReadyToPayGenericMethod, PaymentAsia-crypto -> ReadyToPayGenericMethod, Paymero -> ReadyToPayGenericMethod, Perfect-money -> ReadyToPayGenericMethod, Piastrix -> ReadyToPayGenericMethod, plaid-account -> ReadyToPayGenericMethod, PayTabs -> ReadyToPayGenericMethod, Paysafecard -> ReadyToPayGenericMethod, Paysafecash -> ReadyToPayGenericMethod, Pay4Fun -> ReadyToPayGenericMethod, Paynote -> ReadyToPayGenericMethod, PinPay -> ReadyToPayGenericMethod, phone -> ReadyToPayGenericMethod, PhonePe -> ReadyToPayGenericMethod, POLi -> ReadyToPayGenericMethod, PostFinance-card -> ReadyToPayGenericMethod, PostFinance-e-finance -> ReadyToPayGenericMethod, QIWI -> ReadyToPayGenericMethod, QPay -> ReadyToPayGenericMethod, QQPay -> ReadyToPayGenericMethod, rapyd-checkout -> ReadyToPayGenericMethod, Resurs -> ReadyToPayGenericMethod, SafetyPay -> ReadyToPayGenericMethod, SEPA -> ReadyToPayGenericMethod, Skrill -> ReadyToPayGenericMethod, Skrill Rapid Transfer -> ReadyToPayGenericMethod, SMSVoucher -> ReadyToPayGenericMethod, Sofort -> ReadyToPayGenericMethod, SparkPay -> ReadyToPayGenericMethod, swift-dbt -> ReadyToPayGenericMethod, Tele2 -> ReadyToPayGenericMethod, Terminaly-RF -> ReadyToPayGenericMethod, Thunes-Checkout -> ReadyToPayGenericMethod, ToditoCash-card -> ReadyToPayGenericMethod, Trustly -> ReadyToPayGenericMethod, UPayCard -> ReadyToPayGenericMethod, UPI -> ReadyToPayGenericMethod, USD-coin -> ReadyToPayGenericMethod, VCreditos -> ReadyToPayGenericMethod, VenusPoint -> ReadyToPayGenericMethod, voucher -> ReadyToPayGenericMethod, voucher-2 -> ReadyToPayGenericMethod, voucher-3 -> ReadyToPayGenericMethod, voucher-4 -> ReadyToPayGenericMethod, Webmoney -> ReadyToPayGenericMethod, Webpay -> ReadyToPayGenericMethod, Webpay-2 -> ReadyToPayGenericMethod, Webpay Card -> ReadyToPayGenericMethod, WeChat Pay -> ReadyToPayGenericMethod, XPay-P2P -> ReadyToPayGenericMethod, XPay-QR -> ReadyToPayGenericMethod, Yandex-money -> ReadyToPayGenericMethod, Zotapay -> ReadyToPayGenericMethod, Zimpler -> ReadyToPayGenericMethod. */
 function unmarshalReadyToPayMethods(array $data): mixed
 {
     return match ($data['method'] ?? null) {
@@ -12152,7 +11865,10 @@ function unmarshalReadyToPayMethods(array $data): mixed
         'eZeeWallet' => ReadyToPayGenericMethod::fromArray($data),
         'FasterPay' => ReadyToPayGenericMethod::fromArray($data),
         'Flexepin' => ReadyToPayGenericMethod::fromArray($data),
+        'Fyntra-Apple-Pay' => ReadyToPayGenericMethod::fromArray($data),
+        'Fyntra-Card' => ReadyToPayGenericMethod::fromArray($data),
         'Fyntra-Checkout' => ReadyToPayGenericMethod::fromArray($data),
+        'Fyntra-Google-Pay' => ReadyToPayGenericMethod::fromArray($data),
         'Giropay' => ReadyToPayGenericMethod::fromArray($data),
         'Gpaysafe' => ReadyToPayGenericMethod::fromArray($data),
         'Google Pay' => ReadyToPayGenericMethod::fromArray($data),
@@ -14945,6 +14661,7 @@ final class PaymentCardToken
     public function __construct(
         public string $method,
         public mixed $paymentInstrument,
+        public ?bool $enableEncryptedCvv = null,
         public ?ContactObject $billingAddress = null,
         public ?string $id = null,
         public ?bool $isUsed = null,
@@ -14963,6 +14680,7 @@ final class PaymentCardToken
         return new self(
             method: $data['method'],
             paymentInstrument: $data['paymentInstrument'],
+            enableEncryptedCvv: $data['enableEncryptedCvv'] ?? null,
             billingAddress: isset($data['billingAddress']) ? ContactObject::fromArray($data['billingAddress']) : null,
             id: $data['id'] ?? null,
             isUsed: $data['isUsed'] ?? null,
@@ -14981,6 +14699,9 @@ final class PaymentCardToken
         $data = [];
         $data['method'] = $this->method;
         $data['paymentInstrument'] = $this->paymentInstrument;
+        if ($this->enableEncryptedCvv !== null) {
+            $data['enableEncryptedCvv'] = $this->enableEncryptedCvv;
+        }
         if ($this->billingAddress !== null) {
             $data['billingAddress'] = $this->billingAddress->toArray();
         }
@@ -15197,7 +14918,7 @@ final class BankAccountToken
     public function __construct(
         public string $method,
         public BbanInstrument|IbanInstrument|array $paymentInstrument,
-        public ContactObject $billingAddress,
+        public ?ContactObject $billingAddress,
         public ?string $id = null,
         public ?bool $isUsed = null,
         public ?RiskMetadata $riskMetadata = null,
@@ -15345,7 +15066,7 @@ final class PlaidAccountToken
     public function __construct(
         public string $method,
         public mixed $paymentInstrument,
-        public ContactObject $billingAddress,
+        public ?ContactObject $billingAddress,
         public ?string $id = null,
         public ?bool $isUsed = null,
         public ?RiskMetadata $riskMetadata = null,
@@ -15417,7 +15138,7 @@ final class AlternativePaymentToken
 {
     public function __construct(
         public mixed $method,
-        public ContactObject $billingAddress,
+        public ?ContactObject $billingAddress,
         public ?string $id = null,
         public ?bool $isUsed = null,
         public ?RiskMetadata $riskMetadata = null,
@@ -15650,7 +15371,7 @@ final class CryptocurrencyToken
     }
 }
 
-/** CompositeToken is a discriminated union ('method'): payment-card -> PaymentCardToken, paypal -> PayPalToken, ach -> BankAccountToken, echeck -> BankAccountToken, digital-wallet -> DigitalWalletToken, plaid-account -> PlaidAccountToken, Khelocard -> AlternativePaymentToken, Klarna -> KlarnaToken, cash -> AlternativePaymentToken, check -> AlternativePaymentToken, AdvCash -> AlternativePaymentToken, Alfa-click -> AlternativePaymentToken, Alipay -> AlternativePaymentToken, AstroPay Card -> AlternativePaymentToken, AstroPay-GO -> AlternativePaymentToken, BankReferenced -> AlternativePaymentToken, bank-transfer -> AlternativePaymentToken, bank-transfer-2 -> AlternativePaymentToken, bank-transfer-3 -> AlternativePaymentToken, bank-transfer-4 -> AlternativePaymentToken, bank-transfer-5 -> AlternativePaymentToken, bank-transfer-6 -> AlternativePaymentToken, bank-transfer-7 -> AlternativePaymentToken, bank-transfer-8 -> AlternativePaymentToken, bank-transfer-9 -> AlternativePaymentToken, Baloto -> AlternativePaymentToken, Beeline -> AlternativePaymentToken, Belfius-direct-net -> AlternativePaymentToken, bitcoin -> AlternativePaymentToken, Bizum -> AlternativePaymentToken, Boleto -> AlternativePaymentToken, cash-deposit -> AlternativePaymentToken, CASHlib -> AlternativePaymentToken, CashToCode -> AlternativePaymentToken, China UnionPay -> AlternativePaymentToken, Cleo -> AlternativePaymentToken, CODVoucher -> AlternativePaymentToken, Commas-Checkout -> AlternativePaymentToken, Conekta-oxxo -> AlternativePaymentToken, Cupon-de-pagos -> AlternativePaymentToken, cryptocurrency -> CryptocurrencyToken, domestic-cards -> AlternativePaymentToken, ecoPayz -> AlternativePaymentToken, ecoVoucher -> AlternativePaymentToken, Efecty -> AlternativePaymentToken, EPS -> AlternativePaymentToken, ePay.bg -> AlternativePaymentToken, eZeeWallet -> AlternativePaymentToken, FasterPay -> AlternativePaymentToken, Flexepin -> AlternativePaymentToken, Fyntra-Checkout -> AlternativePaymentToken, Giropay -> AlternativePaymentToken, Gpaysafe -> AlternativePaymentToken, Google Pay -> AlternativePaymentToken, iDebit -> AlternativePaymentToken, iDEAL -> AlternativePaymentToken, ING-homepay -> AlternativePaymentToken, INOVAPAY-pin -> AlternativePaymentToken, INOVAPAY-wallet -> AlternativePaymentToken, InstaDebit -> AlternativePaymentToken, instant-bank-transfer -> AlternativePaymentToken, InstantPayments -> AlternativePaymentToken, Interac -> AlternativePaymentToken, Interac-online -> AlternativePaymentToken, Interac-eTransfer -> AlternativePaymentToken, invoice -> AlternativePaymentToken, iWallet -> AlternativePaymentToken, Jeton -> AlternativePaymentToken, jpay -> AlternativePaymentToken, KNOT -> AlternativePaymentToken, loonie -> AlternativePaymentToken, Matrix -> AlternativePaymentToken, MaxiCash -> AlternativePaymentToken, Megafon -> AlternativePaymentToken, MiFinity-eWallet -> AlternativePaymentToken, miscellaneous -> AlternativePaymentToken, Bancontact -> AlternativePaymentToken, Bancontact-mobile -> AlternativePaymentToken, MTS -> AlternativePaymentToken, MuchBetter -> AlternativePaymentToken, Multibanco -> AlternativePaymentToken, Neosurf -> AlternativePaymentToken, Netbanking -> AlternativePaymentToken, Neteller -> AlternativePaymentToken, Nordea-Solo -> AlternativePaymentToken, OchaPay -> AlternativePaymentToken, online-bank-transfer -> AlternativePaymentToken, Onlineueberweisen -> AlternativePaymentToken, oriental-wallet -> AlternativePaymentToken, OXXO -> AlternativePaymentToken, P24 -> AlternativePaymentToken, Pagadito -> AlternativePaymentToken, PagoEffectivo -> AlternativePaymentToken, Pagsmile-deposit-express -> AlternativePaymentToken, Pagsmile-lottery -> AlternativePaymentToken, PayCash -> AlternativePaymentToken, Payeer -> AlternativePaymentToken, PaymentAsia-crypto -> AlternativePaymentToken, Paymero -> AlternativePaymentToken, Perfect-money -> AlternativePaymentToken, Piastrix -> AlternativePaymentToken, PayTabs -> AlternativePaymentToken, Paysafecard -> AlternativePaymentToken, Paysafecash -> AlternativePaymentToken, Pay4Fun -> AlternativePaymentToken, Paynote -> AlternativePaymentToken, PinPay -> AlternativePaymentToken, phone -> AlternativePaymentToken, PhonePe -> AlternativePaymentToken, POLi -> AlternativePaymentToken, PostFinance-card -> AlternativePaymentToken, PostFinance-e-finance -> AlternativePaymentToken, QIWI -> AlternativePaymentToken, QPay -> AlternativePaymentToken, QQPay -> AlternativePaymentToken, rapyd-checkout -> AlternativePaymentToken, Resurs -> AlternativePaymentToken, SafetyPay -> AlternativePaymentToken, SEPA -> AlternativePaymentToken, Skrill -> AlternativePaymentToken, Skrill Rapid Transfer -> AlternativePaymentToken, SMSVoucher -> AlternativePaymentToken, Sofort -> AlternativePaymentToken, SparkPay -> AlternativePaymentToken, swift-dbt -> AlternativePaymentToken, Tele2 -> AlternativePaymentToken, Terminaly-RF -> AlternativePaymentToken, ToditoCash-card -> AlternativePaymentToken, Trustly -> AlternativePaymentToken, UPayCard -> AlternativePaymentToken, UPI -> AlternativePaymentToken, USD-coin -> AlternativePaymentToken, VCreditos -> AlternativePaymentToken, VenusPoint -> AlternativePaymentToken, voucher -> AlternativePaymentToken, voucher-2 -> AlternativePaymentToken, voucher-3 -> AlternativePaymentToken, voucher-4 -> AlternativePaymentToken, Webmoney -> AlternativePaymentToken, Webpay -> AlternativePaymentToken, Webpay-2 -> AlternativePaymentToken, Webpay Card -> AlternativePaymentToken, WeChat Pay -> AlternativePaymentToken, XPay-P2P -> AlternativePaymentToken, XPay-QR -> AlternativePaymentToken, Yandex-money -> AlternativePaymentToken, Zotapay -> AlternativePaymentToken, Zimpler -> AlternativePaymentToken. */
+/** CompositeToken is a discriminated union ('method'): payment-card -> PaymentCardToken, paypal -> PayPalToken, ach -> BankAccountToken, echeck -> BankAccountToken, digital-wallet -> DigitalWalletToken, plaid-account -> PlaidAccountToken, Khelocard -> AlternativePaymentToken, Klarna -> KlarnaToken, cash -> AlternativePaymentToken, check -> AlternativePaymentToken, AdvCash -> AlternativePaymentToken, Alfa-click -> AlternativePaymentToken, Alipay -> AlternativePaymentToken, AstroPay Card -> AlternativePaymentToken, AstroPay-GO -> AlternativePaymentToken, BankReferenced -> AlternativePaymentToken, bank-transfer -> AlternativePaymentToken, bank-transfer-2 -> AlternativePaymentToken, bank-transfer-3 -> AlternativePaymentToken, bank-transfer-4 -> AlternativePaymentToken, bank-transfer-5 -> AlternativePaymentToken, bank-transfer-6 -> AlternativePaymentToken, bank-transfer-7 -> AlternativePaymentToken, bank-transfer-8 -> AlternativePaymentToken, bank-transfer-9 -> AlternativePaymentToken, Baloto -> AlternativePaymentToken, Beeline -> AlternativePaymentToken, Belfius-direct-net -> AlternativePaymentToken, bitcoin -> AlternativePaymentToken, Bizum -> AlternativePaymentToken, Boleto -> AlternativePaymentToken, cash-deposit -> AlternativePaymentToken, CASHlib -> AlternativePaymentToken, CashToCode -> AlternativePaymentToken, China UnionPay -> AlternativePaymentToken, Cleo -> AlternativePaymentToken, CODVoucher -> AlternativePaymentToken, Commas-Checkout -> AlternativePaymentToken, Conekta-oxxo -> AlternativePaymentToken, Cupon-de-pagos -> AlternativePaymentToken, cryptocurrency -> CryptocurrencyToken, domestic-cards -> AlternativePaymentToken, ecoPayz -> AlternativePaymentToken, ecoVoucher -> AlternativePaymentToken, Efecty -> AlternativePaymentToken, EPS -> AlternativePaymentToken, ePay.bg -> AlternativePaymentToken, eZeeWallet -> AlternativePaymentToken, FasterPay -> AlternativePaymentToken, Flexepin -> AlternativePaymentToken, Fyntra-Apple-Pay -> AlternativePaymentToken, Fyntra-Card -> AlternativePaymentToken, Fyntra-Checkout -> AlternativePaymentToken, Fyntra-Google-Pay -> AlternativePaymentToken, Giropay -> AlternativePaymentToken, Gpaysafe -> AlternativePaymentToken, Google Pay -> AlternativePaymentToken, iDebit -> AlternativePaymentToken, iDEAL -> AlternativePaymentToken, ING-homepay -> AlternativePaymentToken, INOVAPAY-pin -> AlternativePaymentToken, INOVAPAY-wallet -> AlternativePaymentToken, InstaDebit -> AlternativePaymentToken, instant-bank-transfer -> AlternativePaymentToken, InstantPayments -> AlternativePaymentToken, Interac -> AlternativePaymentToken, Interac-online -> AlternativePaymentToken, Interac-eTransfer -> AlternativePaymentToken, invoice -> AlternativePaymentToken, iWallet -> AlternativePaymentToken, Jeton -> AlternativePaymentToken, jpay -> AlternativePaymentToken, KNOT -> AlternativePaymentToken, loonie -> AlternativePaymentToken, Matrix -> AlternativePaymentToken, MaxiCash -> AlternativePaymentToken, Megafon -> AlternativePaymentToken, MiFinity-eWallet -> AlternativePaymentToken, miscellaneous -> AlternativePaymentToken, Bancontact -> AlternativePaymentToken, Bancontact-mobile -> AlternativePaymentToken, MTS -> AlternativePaymentToken, MuchBetter -> AlternativePaymentToken, Multibanco -> AlternativePaymentToken, Neosurf -> AlternativePaymentToken, Netbanking -> AlternativePaymentToken, Neteller -> AlternativePaymentToken, Nordea-Solo -> AlternativePaymentToken, OchaPay -> AlternativePaymentToken, online-bank-transfer -> AlternativePaymentToken, Onlineueberweisen -> AlternativePaymentToken, oriental-wallet -> AlternativePaymentToken, OXXO -> AlternativePaymentToken, P24 -> AlternativePaymentToken, Pagadito -> AlternativePaymentToken, PagoEffectivo -> AlternativePaymentToken, Pagsmile-deposit-express -> AlternativePaymentToken, Pagsmile-lottery -> AlternativePaymentToken, PayCash -> AlternativePaymentToken, Payeer -> AlternativePaymentToken, PaymentAsia-crypto -> AlternativePaymentToken, Paymero -> AlternativePaymentToken, Perfect-money -> AlternativePaymentToken, Piastrix -> AlternativePaymentToken, PayTabs -> AlternativePaymentToken, Paysafecard -> AlternativePaymentToken, Paysafecash -> AlternativePaymentToken, Pay4Fun -> AlternativePaymentToken, Paynote -> AlternativePaymentToken, PinPay -> AlternativePaymentToken, phone -> AlternativePaymentToken, PhonePe -> AlternativePaymentToken, POLi -> AlternativePaymentToken, PostFinance-card -> AlternativePaymentToken, PostFinance-e-finance -> AlternativePaymentToken, QIWI -> AlternativePaymentToken, QPay -> AlternativePaymentToken, QQPay -> AlternativePaymentToken, rapyd-checkout -> AlternativePaymentToken, Resurs -> AlternativePaymentToken, SafetyPay -> AlternativePaymentToken, SEPA -> AlternativePaymentToken, Skrill -> AlternativePaymentToken, Skrill Rapid Transfer -> AlternativePaymentToken, SMSVoucher -> AlternativePaymentToken, Sofort -> AlternativePaymentToken, SparkPay -> AlternativePaymentToken, swift-dbt -> AlternativePaymentToken, Tele2 -> AlternativePaymentToken, Terminaly-RF -> AlternativePaymentToken, ToditoCash-card -> AlternativePaymentToken, Trustly -> AlternativePaymentToken, UPayCard -> AlternativePaymentToken, UPI -> AlternativePaymentToken, USD-coin -> AlternativePaymentToken, VCreditos -> AlternativePaymentToken, VenusPoint -> AlternativePaymentToken, voucher -> AlternativePaymentToken, voucher-2 -> AlternativePaymentToken, voucher-3 -> AlternativePaymentToken, voucher-4 -> AlternativePaymentToken, Webmoney -> AlternativePaymentToken, Webpay -> AlternativePaymentToken, Webpay-2 -> AlternativePaymentToken, Webpay Card -> AlternativePaymentToken, WeChat Pay -> AlternativePaymentToken, XPay-P2P -> AlternativePaymentToken, XPay-QR -> AlternativePaymentToken, Yandex-money -> AlternativePaymentToken, Zotapay -> AlternativePaymentToken, Zimpler -> AlternativePaymentToken. */
 function unmarshalCompositeToken(array $data): mixed
 {
     return match ($data['method'] ?? null) {
@@ -15704,7 +15425,10 @@ function unmarshalCompositeToken(array $data): mixed
         'eZeeWallet' => AlternativePaymentToken::fromArray($data),
         'FasterPay' => AlternativePaymentToken::fromArray($data),
         'Flexepin' => AlternativePaymentToken::fromArray($data),
+        'Fyntra-Apple-Pay' => AlternativePaymentToken::fromArray($data),
+        'Fyntra-Card' => AlternativePaymentToken::fromArray($data),
         'Fyntra-Checkout' => AlternativePaymentToken::fromArray($data),
+        'Fyntra-Google-Pay' => AlternativePaymentToken::fromArray($data),
         'Giropay' => AlternativePaymentToken::fromArray($data),
         'Gpaysafe' => AlternativePaymentToken::fromArray($data),
         'Google Pay' => AlternativePaymentToken::fromArray($data),
@@ -17918,7 +17642,7 @@ final class SmtpCredential
         public ?string $hash = null,
         public ?string $status = null,
         public ?string $deactivationTime = null,
-        public ?float $port = null,
+        public ?int $port = null,
         public ?string $encryption = null,
         public SmtpAuthorizationNone|SmtpAuthorizationCramMd5|SmtpAuthorizationLogin|SmtpAuthorizationPlain|array|null $auth = null,
         public ?array $links = null,
@@ -18583,12 +18307,12 @@ final class PlaidCredential
     public function __construct(
         public string $type,
         public string $clientId,
-        public string $secretToken,
         public ?string $id = null,
         public ?string $hash = null,
         public ?string $status = null,
         public ?string $deactivationTime = null,
         public ?string $websiteId = null,
+        public ?string $secretToken = null,
         public ?bool $useStripe = null,
         public ?array $links = null,
     ) {
@@ -18599,12 +18323,12 @@ final class PlaidCredential
         return new self(
             type: $data['type'],
             clientId: $data['clientId'],
-            secretToken: $data['secretToken'],
             id: $data['id'] ?? null,
             hash: $data['hash'] ?? null,
             status: $data['status'] ?? null,
             deactivationTime: $data['deactivationTime'] ?? null,
             websiteId: $data['websiteId'] ?? null,
+            secretToken: $data['secretToken'] ?? null,
             useStripe: $data['useStripe'] ?? null,
             links: $data['_links'] ?? null,
         );
@@ -18615,7 +18339,6 @@ final class PlaidCredential
         $data = [];
         $data['type'] = $this->type;
         $data['clientId'] = $this->clientId;
-        $data['secretToken'] = $this->secretToken;
         if ($this->id !== null) {
             $data['id'] = $this->id;
         }
@@ -18630,6 +18353,9 @@ final class PlaidCredential
         }
         if ($this->websiteId !== null) {
             $data['websiteId'] = $this->websiteId;
+        }
+        if ($this->secretToken !== null) {
+            $data['secretToken'] = $this->secretToken;
         }
         if ($this->useStripe !== null) {
             $data['useStripe'] = $this->useStripe;
@@ -18669,7 +18395,7 @@ final class PostSmtpCredential
         public ?string $hash = null,
         public ?string $status = null,
         public ?string $deactivationTime = null,
-        public ?float $port = null,
+        public ?int $port = null,
         public ?string $encryption = null,
         public SmtpAuthorizationNone|SmtpAuthorizationCramMd5|SmtpAuthorizationLogin|SmtpAuthorizationPlain|array|null $auth = null,
         public ?array $links = null,
@@ -19235,12 +18961,12 @@ final class PostPlaidCredential
     public function __construct(
         public string $type,
         public string $clientId,
-        public string $secretToken,
         public ?string $id = null,
         public ?string $hash = null,
         public ?string $status = null,
         public ?string $deactivationTime = null,
         public ?string $websiteId = null,
+        public ?string $secretToken = null,
         public ?bool $useStripe = null,
         public ?array $links = null,
     ) {
@@ -19251,12 +18977,12 @@ final class PostPlaidCredential
         return new self(
             type: $data['type'],
             clientId: $data['clientId'],
-            secretToken: $data['secretToken'],
             id: $data['id'] ?? null,
             hash: $data['hash'] ?? null,
             status: $data['status'] ?? null,
             deactivationTime: $data['deactivationTime'] ?? null,
             websiteId: $data['websiteId'] ?? null,
+            secretToken: $data['secretToken'] ?? null,
             useStripe: $data['useStripe'] ?? null,
             links: $data['_links'] ?? null,
         );
@@ -19267,7 +18993,6 @@ final class PostPlaidCredential
         $data = [];
         $data['type'] = $this->type;
         $data['clientId'] = $this->clientId;
-        $data['secretToken'] = $this->secretToken;
         if ($this->id !== null) {
             $data['id'] = $this->id;
         }
@@ -19282,6 +19007,9 @@ final class PostPlaidCredential
         }
         if ($this->websiteId !== null) {
             $data['websiteId'] = $this->websiteId;
+        }
+        if ($this->secretToken !== null) {
+            $data['secretToken'] = $this->secretToken;
         }
         if ($this->useStripe !== null) {
             $data['useStripe'] = $this->useStripe;
@@ -19434,6 +19162,7 @@ final class CustomDomain
         public ?string $purpose = null,
         public ?bool $isVerified = null,
         public ?string $verificationFailure = null,
+        public mixed $verificationRecord = null,
         public ?string $createdTime = null,
         public ?string $updatedTime = null,
         public ?array $links = null,
@@ -19448,6 +19177,7 @@ final class CustomDomain
             purpose: $data['purpose'] ?? null,
             isVerified: $data['isVerified'] ?? null,
             verificationFailure: $data['verificationFailure'] ?? null,
+            verificationRecord: $data['verificationRecord'] ?? null,
             createdTime: $data['createdTime'] ?? null,
             updatedTime: $data['updatedTime'] ?? null,
             links: $data['_links'] ?? null,
@@ -19469,6 +19199,9 @@ final class CustomDomain
         }
         if ($this->verificationFailure !== null) {
             $data['verificationFailure'] = $this->verificationFailure;
+        }
+        if ($this->verificationRecord !== null) {
+            $data['verificationRecord'] = $this->verificationRecord;
         }
         if ($this->createdTime !== null) {
             $data['createdTime'] = $this->createdTime;
@@ -20041,7 +19774,7 @@ final class AdjustReadyToPayGeneric
     }
 }
 
-/** AdjustPaymentMethod is a discriminated union ('paymentMethod'): payment-card -> AdjustReadyToPayPaymentCard, ach -> AdjustReadyToPayAch, paypal -> AdjustReadyToPayPaypal, cash -> AdjustReadyToPayGeneric, check -> AdjustReadyToPayGeneric, AdvCash -> AdjustReadyToPayGeneric, Alfa-click -> AdjustReadyToPayGeneric, Alipay -> AdjustReadyToPayGeneric, AstroPay Card -> AdjustReadyToPayGeneric, AstroPay-GO -> AdjustReadyToPayGeneric, BankReferenced -> AdjustReadyToPayGeneric, bank-transfer -> AdjustReadyToPayGeneric, bank-transfer-2 -> AdjustReadyToPayGeneric, bank-transfer-3 -> AdjustReadyToPayGeneric, bank-transfer-4 -> AdjustReadyToPayGeneric, bank-transfer-5 -> AdjustReadyToPayGeneric, bank-transfer-6 -> AdjustReadyToPayGeneric, bank-transfer-7 -> AdjustReadyToPayGeneric, bank-transfer-8 -> AdjustReadyToPayGeneric, bank-transfer-9 -> AdjustReadyToPayGeneric, Baloto -> AdjustReadyToPayGeneric, Beeline -> AdjustReadyToPayGeneric, Belfius-direct-net -> AdjustReadyToPayGeneric, bitcoin -> AdjustReadyToPayGeneric, Bizum -> AdjustReadyToPayGeneric, Boleto -> AdjustReadyToPayGeneric, cash-deposit -> AdjustReadyToPayGeneric, CASHlib -> AdjustReadyToPayGeneric, CashToCode -> AdjustReadyToPayGeneric, China UnionPay -> AdjustReadyToPayGeneric, Cleo -> AdjustReadyToPayGeneric, CODVoucher -> AdjustReadyToPayGeneric, Commas-Checkout -> AdjustReadyToPayGeneric, Conekta-oxxo -> AdjustReadyToPayGeneric, Cupon-de-pagos -> AdjustReadyToPayGeneric, cryptocurrency -> AdjustReadyToPayGeneric, domestic-cards -> AdjustReadyToPayGeneric, echeck -> AdjustReadyToPayGeneric, ecoPayz -> AdjustReadyToPayGeneric, ecoVoucher -> AdjustReadyToPayGeneric, Efecty -> AdjustReadyToPayGeneric, EPS -> AdjustReadyToPayGeneric, ePay.bg -> AdjustReadyToPayGeneric, eZeeWallet -> AdjustReadyToPayGeneric, FasterPay -> AdjustReadyToPayGeneric, Flexepin -> AdjustReadyToPayGeneric, Fyntra-Checkout -> AdjustReadyToPayGeneric, Giropay -> AdjustReadyToPayGeneric, Gpaysafe -> AdjustReadyToPayGeneric, Google Pay -> AdjustReadyToPayGeneric, iDebit -> AdjustReadyToPayGeneric, iDEAL -> AdjustReadyToPayGeneric, ING-homepay -> AdjustReadyToPayGeneric, INOVAPAY-pin -> AdjustReadyToPayGeneric, INOVAPAY-wallet -> AdjustReadyToPayGeneric, InstaDebit -> AdjustReadyToPayGeneric, instant-bank-transfer -> AdjustReadyToPayGeneric, InstantPayments -> AdjustReadyToPayGeneric, Interac -> AdjustReadyToPayGeneric, Interac-online -> AdjustReadyToPayGeneric, Interac-eTransfer -> AdjustReadyToPayGeneric, invoice -> AdjustReadyToPayGeneric, iWallet -> AdjustReadyToPayGeneric, Jeton -> AdjustReadyToPayGeneric, jpay -> AdjustReadyToPayGeneric, Khelocard -> AdjustReadyToPayGeneric, Klarna -> AdjustReadyToPayGeneric, KNOT -> AdjustReadyToPayGeneric, loonie -> AdjustReadyToPayGeneric, Matrix -> AdjustReadyToPayGeneric, MaxiCash -> AdjustReadyToPayGeneric, Megafon -> AdjustReadyToPayGeneric, MiFinity-eWallet -> AdjustReadyToPayGeneric, miscellaneous -> AdjustReadyToPayGeneric, Bancontact -> AdjustReadyToPayGeneric, Bancontact-mobile -> AdjustReadyToPayGeneric, MTS -> AdjustReadyToPayGeneric, MuchBetter -> AdjustReadyToPayGeneric, Multibanco -> AdjustReadyToPayGeneric, Neosurf -> AdjustReadyToPayGeneric, Netbanking -> AdjustReadyToPayGeneric, Neteller -> AdjustReadyToPayGeneric, Nordea-Solo -> AdjustReadyToPayGeneric, OchaPay -> AdjustReadyToPayGeneric, online-bank-transfer -> AdjustReadyToPayGeneric, Onlineueberweisen -> AdjustReadyToPayGeneric, oriental-wallet -> AdjustReadyToPayGeneric, OXXO -> AdjustReadyToPayGeneric, P24 -> AdjustReadyToPayGeneric, Pagadito -> AdjustReadyToPayGeneric, PagoEffectivo -> AdjustReadyToPayGeneric, Pagsmile-deposit-express -> AdjustReadyToPayGeneric, Pagsmile-lottery -> AdjustReadyToPayGeneric, PayCash -> AdjustReadyToPayGeneric, Payeer -> AdjustReadyToPayGeneric, PaymentAsia-crypto -> AdjustReadyToPayGeneric, Paymero -> AdjustReadyToPayGeneric, Perfect-money -> AdjustReadyToPayGeneric, Piastrix -> AdjustReadyToPayGeneric, plaid-account -> AdjustReadyToPayGeneric, PayTabs -> AdjustReadyToPayGeneric, Paysafecard -> AdjustReadyToPayGeneric, Paysafecash -> AdjustReadyToPayGeneric, Pay4Fun -> AdjustReadyToPayGeneric, Paynote -> AdjustReadyToPayGeneric, PinPay -> AdjustReadyToPayGeneric, phone -> AdjustReadyToPayGeneric, PhonePe -> AdjustReadyToPayGeneric, POLi -> AdjustReadyToPayGeneric, PostFinance-card -> AdjustReadyToPayGeneric, PostFinance-e-finance -> AdjustReadyToPayGeneric, QIWI -> AdjustReadyToPayGeneric, QPay -> AdjustReadyToPayGeneric, QQPay -> AdjustReadyToPayGeneric, rapyd-checkout -> AdjustReadyToPayGeneric, Resurs -> AdjustReadyToPayGeneric, SafetyPay -> AdjustReadyToPayGeneric, SEPA -> AdjustReadyToPayGeneric, Skrill -> AdjustReadyToPayGeneric, Skrill Rapid Transfer -> AdjustReadyToPayGeneric, SMSVoucher -> AdjustReadyToPayGeneric, Sofort -> AdjustReadyToPayGeneric, SparkPay -> AdjustReadyToPayGeneric, swift-dbt -> AdjustReadyToPayGeneric, Tele2 -> AdjustReadyToPayGeneric, Terminaly-RF -> AdjustReadyToPayGeneric, ToditoCash-card -> AdjustReadyToPayGeneric, Trustly -> AdjustReadyToPayGeneric, UPayCard -> AdjustReadyToPayGeneric, UPI -> AdjustReadyToPayGeneric, USD-coin -> AdjustReadyToPayGeneric, VCreditos -> AdjustReadyToPayGeneric, VenusPoint -> AdjustReadyToPayGeneric, voucher -> AdjustReadyToPayGeneric, voucher-2 -> AdjustReadyToPayGeneric, voucher-3 -> AdjustReadyToPayGeneric, voucher-4 -> AdjustReadyToPayGeneric, Webmoney -> AdjustReadyToPayGeneric, Webpay -> AdjustReadyToPayGeneric, Webpay-2 -> AdjustReadyToPayGeneric, Webpay Card -> AdjustReadyToPayGeneric, WeChat Pay -> AdjustReadyToPayGeneric, XPay-P2P -> AdjustReadyToPayGeneric, XPay-QR -> AdjustReadyToPayGeneric, Yandex-money -> AdjustReadyToPayGeneric, Zotapay -> AdjustReadyToPayGeneric, Zimpler -> AdjustReadyToPayGeneric. */
+/** AdjustPaymentMethod is a discriminated union ('paymentMethod'): payment-card -> AdjustReadyToPayPaymentCard, ach -> AdjustReadyToPayAch, paypal -> AdjustReadyToPayPaypal, cash -> AdjustReadyToPayGeneric, check -> AdjustReadyToPayGeneric, AdvCash -> AdjustReadyToPayGeneric, Alfa-click -> AdjustReadyToPayGeneric, Alipay -> AdjustReadyToPayGeneric, AstroPay Card -> AdjustReadyToPayGeneric, AstroPay-GO -> AdjustReadyToPayGeneric, BankReferenced -> AdjustReadyToPayGeneric, bank-transfer -> AdjustReadyToPayGeneric, bank-transfer-2 -> AdjustReadyToPayGeneric, bank-transfer-3 -> AdjustReadyToPayGeneric, bank-transfer-4 -> AdjustReadyToPayGeneric, bank-transfer-5 -> AdjustReadyToPayGeneric, bank-transfer-6 -> AdjustReadyToPayGeneric, bank-transfer-7 -> AdjustReadyToPayGeneric, bank-transfer-8 -> AdjustReadyToPayGeneric, bank-transfer-9 -> AdjustReadyToPayGeneric, Baloto -> AdjustReadyToPayGeneric, Beeline -> AdjustReadyToPayGeneric, Belfius-direct-net -> AdjustReadyToPayGeneric, bitcoin -> AdjustReadyToPayGeneric, Bizum -> AdjustReadyToPayGeneric, Boleto -> AdjustReadyToPayGeneric, cash-deposit -> AdjustReadyToPayGeneric, CASHlib -> AdjustReadyToPayGeneric, CashToCode -> AdjustReadyToPayGeneric, China UnionPay -> AdjustReadyToPayGeneric, Cleo -> AdjustReadyToPayGeneric, CODVoucher -> AdjustReadyToPayGeneric, Commas-Checkout -> AdjustReadyToPayGeneric, Conekta-oxxo -> AdjustReadyToPayGeneric, Cupon-de-pagos -> AdjustReadyToPayGeneric, cryptocurrency -> AdjustReadyToPayGeneric, domestic-cards -> AdjustReadyToPayGeneric, echeck -> AdjustReadyToPayGeneric, ecoPayz -> AdjustReadyToPayGeneric, ecoVoucher -> AdjustReadyToPayGeneric, Efecty -> AdjustReadyToPayGeneric, EPS -> AdjustReadyToPayGeneric, ePay.bg -> AdjustReadyToPayGeneric, eZeeWallet -> AdjustReadyToPayGeneric, FasterPay -> AdjustReadyToPayGeneric, Flexepin -> AdjustReadyToPayGeneric, Fyntra-Apple-Pay -> AdjustReadyToPayGeneric, Fyntra-Card -> AdjustReadyToPayGeneric, Fyntra-Checkout -> AdjustReadyToPayGeneric, Fyntra-Google-Pay -> AdjustReadyToPayGeneric, Giropay -> AdjustReadyToPayGeneric, Gpaysafe -> AdjustReadyToPayGeneric, Google Pay -> AdjustReadyToPayGeneric, iDebit -> AdjustReadyToPayGeneric, iDEAL -> AdjustReadyToPayGeneric, ING-homepay -> AdjustReadyToPayGeneric, INOVAPAY-pin -> AdjustReadyToPayGeneric, INOVAPAY-wallet -> AdjustReadyToPayGeneric, InstaDebit -> AdjustReadyToPayGeneric, instant-bank-transfer -> AdjustReadyToPayGeneric, InstantPayments -> AdjustReadyToPayGeneric, Interac -> AdjustReadyToPayGeneric, Interac-online -> AdjustReadyToPayGeneric, Interac-eTransfer -> AdjustReadyToPayGeneric, invoice -> AdjustReadyToPayGeneric, iWallet -> AdjustReadyToPayGeneric, Jeton -> AdjustReadyToPayGeneric, jpay -> AdjustReadyToPayGeneric, Khelocard -> AdjustReadyToPayGeneric, Klarna -> AdjustReadyToPayGeneric, KNOT -> AdjustReadyToPayGeneric, loonie -> AdjustReadyToPayGeneric, Matrix -> AdjustReadyToPayGeneric, MaxiCash -> AdjustReadyToPayGeneric, Megafon -> AdjustReadyToPayGeneric, MiFinity-eWallet -> AdjustReadyToPayGeneric, miscellaneous -> AdjustReadyToPayGeneric, Bancontact -> AdjustReadyToPayGeneric, Bancontact-mobile -> AdjustReadyToPayGeneric, MTS -> AdjustReadyToPayGeneric, MuchBetter -> AdjustReadyToPayGeneric, Multibanco -> AdjustReadyToPayGeneric, Neosurf -> AdjustReadyToPayGeneric, Netbanking -> AdjustReadyToPayGeneric, Neteller -> AdjustReadyToPayGeneric, Nordea-Solo -> AdjustReadyToPayGeneric, OchaPay -> AdjustReadyToPayGeneric, online-bank-transfer -> AdjustReadyToPayGeneric, Onlineueberweisen -> AdjustReadyToPayGeneric, oriental-wallet -> AdjustReadyToPayGeneric, OXXO -> AdjustReadyToPayGeneric, P24 -> AdjustReadyToPayGeneric, Pagadito -> AdjustReadyToPayGeneric, PagoEffectivo -> AdjustReadyToPayGeneric, Pagsmile-deposit-express -> AdjustReadyToPayGeneric, Pagsmile-lottery -> AdjustReadyToPayGeneric, PayCash -> AdjustReadyToPayGeneric, Payeer -> AdjustReadyToPayGeneric, PaymentAsia-crypto -> AdjustReadyToPayGeneric, Paymero -> AdjustReadyToPayGeneric, Perfect-money -> AdjustReadyToPayGeneric, Piastrix -> AdjustReadyToPayGeneric, plaid-account -> AdjustReadyToPayGeneric, PayTabs -> AdjustReadyToPayGeneric, Paysafecard -> AdjustReadyToPayGeneric, Paysafecash -> AdjustReadyToPayGeneric, Pay4Fun -> AdjustReadyToPayGeneric, Paynote -> AdjustReadyToPayGeneric, PinPay -> AdjustReadyToPayGeneric, phone -> AdjustReadyToPayGeneric, PhonePe -> AdjustReadyToPayGeneric, POLi -> AdjustReadyToPayGeneric, PostFinance-card -> AdjustReadyToPayGeneric, PostFinance-e-finance -> AdjustReadyToPayGeneric, QIWI -> AdjustReadyToPayGeneric, QPay -> AdjustReadyToPayGeneric, QQPay -> AdjustReadyToPayGeneric, rapyd-checkout -> AdjustReadyToPayGeneric, Resurs -> AdjustReadyToPayGeneric, SafetyPay -> AdjustReadyToPayGeneric, SEPA -> AdjustReadyToPayGeneric, Skrill -> AdjustReadyToPayGeneric, Skrill Rapid Transfer -> AdjustReadyToPayGeneric, SMSVoucher -> AdjustReadyToPayGeneric, Sofort -> AdjustReadyToPayGeneric, SparkPay -> AdjustReadyToPayGeneric, swift-dbt -> AdjustReadyToPayGeneric, Tele2 -> AdjustReadyToPayGeneric, Terminaly-RF -> AdjustReadyToPayGeneric, ToditoCash-card -> AdjustReadyToPayGeneric, Trustly -> AdjustReadyToPayGeneric, UPayCard -> AdjustReadyToPayGeneric, UPI -> AdjustReadyToPayGeneric, USD-coin -> AdjustReadyToPayGeneric, VCreditos -> AdjustReadyToPayGeneric, VenusPoint -> AdjustReadyToPayGeneric, voucher -> AdjustReadyToPayGeneric, voucher-2 -> AdjustReadyToPayGeneric, voucher-3 -> AdjustReadyToPayGeneric, voucher-4 -> AdjustReadyToPayGeneric, Webmoney -> AdjustReadyToPayGeneric, Webpay -> AdjustReadyToPayGeneric, Webpay-2 -> AdjustReadyToPayGeneric, Webpay Card -> AdjustReadyToPayGeneric, WeChat Pay -> AdjustReadyToPayGeneric, XPay-P2P -> AdjustReadyToPayGeneric, XPay-QR -> AdjustReadyToPayGeneric, Yandex-money -> AdjustReadyToPayGeneric, Zotapay -> AdjustReadyToPayGeneric, Zimpler -> AdjustReadyToPayGeneric. */
 function unmarshalAdjustPaymentMethod(array $data): mixed
 {
     return match ($data['paymentMethod'] ?? null) {
@@ -20091,7 +19824,10 @@ function unmarshalAdjustPaymentMethod(array $data): mixed
         'eZeeWallet' => AdjustReadyToPayGeneric::fromArray($data),
         'FasterPay' => AdjustReadyToPayGeneric::fromArray($data),
         'Flexepin' => AdjustReadyToPayGeneric::fromArray($data),
+        'Fyntra-Apple-Pay' => AdjustReadyToPayGeneric::fromArray($data),
+        'Fyntra-Card' => AdjustReadyToPayGeneric::fromArray($data),
         'Fyntra-Checkout' => AdjustReadyToPayGeneric::fromArray($data),
+        'Fyntra-Google-Pay' => AdjustReadyToPayGeneric::fromArray($data),
         'Giropay' => AdjustReadyToPayGeneric::fromArray($data),
         'Gpaysafe' => AdjustReadyToPayGeneric::fromArray($data),
         'Google Pay' => AdjustReadyToPayGeneric::fromArray($data),
@@ -55284,7 +55020,6 @@ final class PayU
         public ?string $updatedTime = null,
         public ?string $organizationId = null,
         public ?array $links = null,
-        public ?ThreeDSecureIo3dsServer $threeDSecureServer = null,
     ) {
     }
 
@@ -55328,7 +55063,6 @@ final class PayU
             updatedTime: $data['updatedTime'] ?? null,
             organizationId: $data['organizationId'] ?? null,
             links: $data['_links'] ?? null,
-            threeDSecureServer: isset($data['threeDSecureServer']) ? ThreeDSecureIo3dsServer::fromArray($data['threeDSecureServer']) : null,
         );
     }
 
@@ -55437,9 +55171,6 @@ final class PayU
         }
         if ($this->links !== null) {
             $data['_links'] = $this->links;
-        }
-        if ($this->threeDSecureServer !== null) {
-            $data['threeDSecureServer'] = $this->threeDSecureServer->toArray();
         }
         return $data;
     }
@@ -61638,6 +61369,110 @@ final class Splitit
         }
         return $data;
     }
+}
+
+enum StpMexicoBanks: int
+{
+    case _37006 = 37006;
+    case _37009 = 37009;
+    case _37019 = 37019;
+    case _37135 = 37135;
+    case _37166 = 37166;
+    case _37168 = 37168;
+    case _40002 = 40002;
+    case _40012 = 40012;
+    case _40014 = 40014;
+    case _40021 = 40021;
+    case _40030 = 40030;
+    case _40036 = 40036;
+    case _40037 = 40037;
+    case _40042 = 40042;
+    case _40044 = 40044;
+    case _40058 = 40058;
+    case _40059 = 40059;
+    case _40060 = 40060;
+    case _40062 = 40062;
+    case _40072 = 40072;
+    case _40102 = 40102;
+    case _40103 = 40103;
+    case _40106 = 40106;
+    case _40108 = 40108;
+    case _40110 = 40110;
+    case _40112 = 40112;
+    case _40113 = 40113;
+    case _40124 = 40124;
+    case _40126 = 40126;
+    case _40127 = 40127;
+    case _40128 = 40128;
+    case _40129 = 40129;
+    case _40130 = 40130;
+    case _40131 = 40131;
+    case _40132 = 40132;
+    case _40133 = 40133;
+    case _40136 = 40136;
+    case _40137 = 40137;
+    case _40138 = 40138;
+    case _40140 = 40140;
+    case _40141 = 40141;
+    case _40143 = 40143;
+    case _40145 = 40145;
+    case _40147 = 40147;
+    case _40148 = 40148;
+    case _40150 = 40150;
+    case _40151 = 40151;
+    case _40152 = 40152;
+    case _40154 = 40154;
+    case _40155 = 40155;
+    case _40156 = 40156;
+    case _40158 = 40158;
+    case _90600 = 90600;
+    case _90601 = 90601;
+    case _90602 = 90602;
+    case _90605 = 90605;
+    case _90606 = 90606;
+    case _90608 = 90608;
+    case _90613 = 90613;
+    case _90614 = 90614;
+    case _90616 = 90616;
+    case _90617 = 90617;
+    case _90620 = 90620;
+    case _90621 = 90621;
+    case _90623 = 90623;
+    case _90626 = 90626;
+    case _90627 = 90627;
+    case _90628 = 90628;
+    case _90630 = 90630;
+    case _90631 = 90631;
+    case _90634 = 90634;
+    case _90636 = 90636;
+    case _90637 = 90637;
+    case _90638 = 90638;
+    case _90640 = 90640;
+    case _90642 = 90642;
+    case _90646 = 90646;
+    case _90648 = 90648;
+    case _90649 = 90649;
+    case _90652 = 90652;
+    case _90653 = 90653;
+    case _90655 = 90655;
+    case _90656 = 90656;
+    case _90659 = 90659;
+    case _90670 = 90670;
+    case _90671 = 90671;
+    case _90674 = 90674;
+    case _90677 = 90677;
+    case _90678 = 90678;
+    case _90679 = 90679;
+    case _90680 = 90680;
+    case _90681 = 90681;
+    case _90683 = 90683;
+    case _90684 = 90684;
+    case _90685 = 90685;
+    case _90686 = 90686;
+    case _90687 = 90687;
+    case _90689 = 90689;
+    case _90901 = 90901;
+    case _90902 = 90902;
 }
 
 /** StpMexico — STP Mexico gateway configuration. */
@@ -69169,6 +69004,35 @@ final class GatewayAccountTimeline
     }
 }
 
+/** GatewayAccountChangeCheck — Recent approved payments on a gateway account that do not match a change to the settings of the gateway account. */
+final class GatewayAccountChangeCheck
+{
+    public function __construct(
+        public int $checkedPayments,
+        public int $unmatchedPayments,
+        public array $reasons,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            checkedPayments: $data['checkedPayments'],
+            unmatchedPayments: $data['unmatchedPayments'],
+            reasons: $data['reasons'],
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        $data['checkedPayments'] = $this->checkedPayments;
+        $data['unmatchedPayments'] = $this->unmatchedPayments;
+        $data['reasons'] = $this->reasons;
+        return $data;
+    }
+}
+
 /** GatewayAccountFinancialSettings — Financial settings. */
 final class GatewayAccountFinancialSettings
 {
@@ -69870,6 +69734,7 @@ enum PayoutRequestSplitReason: string
     case ComplianceReview = 'compliance-review';
     case PartialProcessing = 'partial-processing';
     case OperationalReconciliation = 'operational-reconciliation';
+    case CustomerCancellation = 'customer-cancellation';
     case Other = 'other';
 }
 
@@ -70218,6 +70083,74 @@ final class PayoutRequestAllocationOperation
     }
 }
 
+/** PayoutRequestBatchOperation — Stored action applied to a payout request batch. A payout request batch is a group of payout requests that you manage together. */
+final class PayoutRequestBatchOperation
+{
+    public function __construct(
+        public string $id,
+        public string $type,
+        public string $batchId,
+        public ?string $targetBatchId,
+        public string $startedBy,
+        public ?string $userId,
+        public string $status,
+        public int $total,
+        public int $applied,
+        public int $skipped,
+        public int $unchanged,
+        public ?string $createdTime = null,
+        public ?string $updatedTime = null,
+        public ?array $links = null,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            id: $data['id'],
+            type: $data['type'],
+            batchId: $data['batchId'],
+            targetBatchId: $data['targetBatchId'],
+            startedBy: $data['startedBy'],
+            userId: $data['userId'],
+            status: $data['status'],
+            total: $data['total'],
+            applied: $data['applied'],
+            skipped: $data['skipped'],
+            unchanged: $data['unchanged'],
+            createdTime: $data['createdTime'] ?? null,
+            updatedTime: $data['updatedTime'] ?? null,
+            links: $data['_links'] ?? null,
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        $data['id'] = $this->id;
+        $data['type'] = $this->type;
+        $data['batchId'] = $this->batchId;
+        $data['targetBatchId'] = $this->targetBatchId;
+        $data['startedBy'] = $this->startedBy;
+        $data['userId'] = $this->userId;
+        $data['status'] = $this->status;
+        $data['total'] = $this->total;
+        $data['applied'] = $this->applied;
+        $data['skipped'] = $this->skipped;
+        $data['unchanged'] = $this->unchanged;
+        if ($this->createdTime !== null) {
+            $data['createdTime'] = $this->createdTime;
+        }
+        if ($this->updatedTime !== null) {
+            $data['updatedTime'] = $this->updatedTime;
+        }
+        if ($this->links !== null) {
+            $data['_links'] = $this->links;
+        }
+        return $data;
+    }
+}
+
 final class ApprovePayoutRequestBatchOperation
 {
     public function __construct(
@@ -70497,31 +70430,37 @@ function unmarshalPayoutRequestBatchOperationRequest(array $data): mixed
     };
 }
 
-/** PayoutRequestBatchOperation — Action applied to a payout request batch. A payout request batch is a group of payout requests that you manage together. */
-final class PayoutRequestBatchOperation
+/** PayoutRequestBatchOperationItem — Payout request or allocation that does not qualify for the action of a payout request batch operation, with the reason. */
+final class PayoutRequestBatchOperationItem
 {
     public function __construct(
-        public string $type,
-        public string $batchId,
-        public string $status,
+        public string $operationId,
+        public string $resourceType,
+        public string $resourceId,
+        public string $outcome,
+        public ?string $reason,
     ) {
     }
 
     public static function fromArray(array $data): self
     {
         return new self(
-            type: $data['type'],
-            batchId: $data['batchId'],
-            status: $data['status'],
+            operationId: $data['operationId'],
+            resourceType: $data['resourceType'],
+            resourceId: $data['resourceId'],
+            outcome: $data['outcome'],
+            reason: $data['reason'],
         );
     }
 
     public function toArray(): array
     {
         $data = [];
-        $data['type'] = $this->type;
-        $data['batchId'] = $this->batchId;
-        $data['status'] = $this->status;
+        $data['operationId'] = $this->operationId;
+        $data['resourceType'] = $this->resourceType;
+        $data['resourceId'] = $this->resourceId;
+        $data['outcome'] = $this->outcome;
+        $data['reason'] = $this->reason;
         return $data;
     }
 }
@@ -70606,6 +70545,43 @@ final class PayoutRequestBatch
         if ($this->links !== null) {
             $data['_links'] = $this->links;
         }
+        return $data;
+    }
+}
+
+final class PayoutRequestBatchTimelineMessage
+{
+    public function __construct(
+        public string $id,
+        public string $type,
+        public string $occurredTime,
+        public string $triggeredBy,
+        public string $message,
+        public TimelineExtraData $extraData,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            id: $data['id'],
+            type: $data['type'],
+            occurredTime: $data['occurredTime'],
+            triggeredBy: $data['triggeredBy'],
+            message: $data['message'],
+            extraData: TimelineExtraData::fromArray($data['extraData']),
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        $data['id'] = $this->id;
+        $data['type'] = $this->type;
+        $data['occurredTime'] = $this->occurredTime;
+        $data['triggeredBy'] = $this->triggeredBy;
+        $data['message'] = $this->message;
+        $data['extraData'] = $this->extraData->toArray();
         return $data;
     }
 }
@@ -71698,6 +71674,7 @@ final class User
         public ?array $computedAllowedIps = null,
         public ?bool $mfaEnabled = null,
         public ?bool $mfaResetBlockedByOtherOrganizations = null,
+        public ?bool $canChangeProfile = null,
         public ?array $links = null,
     ) {
     }
@@ -71726,6 +71703,7 @@ final class User
             computedAllowedIps: $data['computedAllowedIps'] ?? null,
             mfaEnabled: $data['mfaEnabled'] ?? null,
             mfaResetBlockedByOtherOrganizations: $data['mfaResetBlockedByOtherOrganizations'] ?? null,
+            canChangeProfile: $data['canChangeProfile'] ?? null,
             links: $data['_links'] ?? null,
         );
     }
@@ -71789,6 +71767,9 @@ final class User
         }
         if ($this->mfaResetBlockedByOtherOrganizations !== null) {
             $data['mfaResetBlockedByOtherOrganizations'] = $this->mfaResetBlockedByOtherOrganizations;
+        }
+        if ($this->canChangeProfile !== null) {
+            $data['canChangeProfile'] = $this->canChangeProfile;
         }
         if ($this->links !== null) {
             $data['_links'] = $this->links;
@@ -74525,6 +74506,7 @@ final class StorefrontCashier
         public mixed $depositCustomAmount,
         public ?float $defaultDepositAmount,
         public CoinPricingFlatRate|CoinPricingVolume|array|null $coinPricing,
+        public float $minimumWithdrawalAmount,
         public ?string $lastDepositRequestId = null,
         public ?string $createdTime = null,
         public ?string $updatedTime = null,
@@ -74549,6 +74531,7 @@ final class StorefrontCashier
             depositCustomAmount: $data['depositCustomAmount'],
             defaultDepositAmount: $data['defaultDepositAmount'],
             coinPricing: unmarshalCoinPricing($data['coinPricing']),
+            minimumWithdrawalAmount: $data['minimumWithdrawalAmount'],
             lastDepositRequestId: $data['lastDepositRequestId'] ?? null,
             createdTime: $data['createdTime'] ?? null,
             updatedTime: $data['updatedTime'] ?? null,
@@ -74573,6 +74556,7 @@ final class StorefrontCashier
         $data['depositCustomAmount'] = $this->depositCustomAmount;
         $data['defaultDepositAmount'] = $this->defaultDepositAmount;
         $data['coinPricing'] = is_object($this->coinPricing) ? $this->coinPricing->toArray() : $this->coinPricing;
+        $data['minimumWithdrawalAmount'] = $this->minimumWithdrawalAmount;
         if ($this->lastDepositRequestId !== null) {
             $data['lastDepositRequestId'] = $this->lastDepositRequestId;
         }
@@ -78202,55 +78186,6 @@ final class RiskScoreRules
     }
 }
 
-/** RiskScoreBlocklistPermanentRule — Rule that permanently blocklists items when TTL is equal to `0`. */
-final class RiskScoreBlocklistPermanentRule
-{
-    public function __construct(
-        public int $riskScoreThreshold,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            riskScoreThreshold: $data['riskScoreThreshold'],
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        $data['riskScoreThreshold'] = $this->riskScoreThreshold;
-        return $data;
-    }
-}
-
-/** RiskScoreBlocklistTemporaryRule — Items temporarily blocklisted when TTL is greater than `0`. */
-final class RiskScoreBlocklistTemporaryRule
-{
-    public function __construct(
-        public int $riskScoreThreshold,
-        public int $ttl,
-    ) {
-    }
-
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            riskScoreThreshold: $data['riskScoreThreshold'],
-            ttl: $data['ttl'],
-        );
-    }
-
-    public function toArray(): array
-    {
-        $data = [];
-        $data['riskScoreThreshold'] = $this->riskScoreThreshold;
-        $data['ttl'] = $this->ttl;
-        return $data;
-    }
-}
-
 /** RiskScoreBlocklist — Risk score blocklist configuration. */
 final class RiskScoreBlocklist
 {
@@ -78384,6 +78319,183 @@ final class TagUntagRule
         }
         if ($this->links !== null) {
             $data['_links'] = $this->links;
+        }
+        return $data;
+    }
+}
+
+/** Application — Application object. */
+final class Application
+{
+    public function __construct(
+        public string $name,
+        public string $logoId,
+        public string $authorName,
+        public string $tagline,
+        public string $description,
+        public array $permissions,
+        public ?string $id = null,
+        public ?string $authorLogoId = null,
+        public ?string $status = null,
+        public ?string $configurationUrl = null,
+        public ?string $configuredBy = null,
+        public ?array $properties = null,
+        public ?string $createdTime = null,
+        public ?string $updatedTime = null,
+        public ?array $links = null,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            name: $data['name'],
+            logoId: $data['logoId'],
+            authorName: $data['authorName'],
+            tagline: $data['tagline'],
+            description: $data['description'],
+            permissions: $data['permissions'],
+            id: $data['id'] ?? null,
+            authorLogoId: $data['authorLogoId'] ?? null,
+            status: $data['status'] ?? null,
+            configurationUrl: $data['configurationUrl'] ?? null,
+            configuredBy: $data['configuredBy'] ?? null,
+            properties: $data['properties'] ?? null,
+            createdTime: $data['createdTime'] ?? null,
+            updatedTime: $data['updatedTime'] ?? null,
+            links: $data['_links'] ?? null,
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        $data['name'] = $this->name;
+        $data['logoId'] = $this->logoId;
+        $data['authorName'] = $this->authorName;
+        $data['tagline'] = $this->tagline;
+        $data['description'] = $this->description;
+        $data['permissions'] = $this->permissions;
+        if ($this->id !== null) {
+            $data['id'] = $this->id;
+        }
+        if ($this->authorLogoId !== null) {
+            $data['authorLogoId'] = $this->authorLogoId;
+        }
+        if ($this->status !== null) {
+            $data['status'] = $this->status;
+        }
+        if ($this->configurationUrl !== null) {
+            $data['configurationUrl'] = $this->configurationUrl;
+        }
+        if ($this->configuredBy !== null) {
+            $data['configuredBy'] = $this->configuredBy;
+        }
+        if ($this->properties !== null) {
+            $data['properties'] = $this->properties;
+        }
+        if ($this->createdTime !== null) {
+            $data['createdTime'] = $this->createdTime;
+        }
+        if ($this->updatedTime !== null) {
+            $data['updatedTime'] = $this->updatedTime;
+        }
+        if ($this->links !== null) {
+            $data['_links'] = $this->links;
+        }
+        return $data;
+    }
+}
+
+/** ApplicationInstance — Application instance object. */
+final class ApplicationInstance
+{
+    public function __construct(
+        public ?string $status = null,
+        public ?bool $isConfigured = null,
+        public ?array $settings = null,
+        public ?string $createdTime = null,
+        public ?string $updatedTime = null,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            status: $data['status'] ?? null,
+            isConfigured: $data['isConfigured'] ?? null,
+            settings: $data['settings'] ?? null,
+            createdTime: $data['createdTime'] ?? null,
+            updatedTime: $data['updatedTime'] ?? null,
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        if ($this->status !== null) {
+            $data['status'] = $this->status;
+        }
+        if ($this->isConfigured !== null) {
+            $data['isConfigured'] = $this->isConfigured;
+        }
+        if ($this->settings !== null) {
+            $data['settings'] = $this->settings;
+        }
+        if ($this->createdTime !== null) {
+            $data['createdTime'] = $this->createdTime;
+        }
+        if ($this->updatedTime !== null) {
+            $data['updatedTime'] = $this->updatedTime;
+        }
+        return $data;
+    }
+}
+
+final class OwnerApplicationInstance
+{
+    public function __construct(
+        public ?string $status = null,
+        public ?bool $isConfigured = null,
+        public ?array $settings = null,
+        public ?string $createdTime = null,
+        public ?string $updatedTime = null,
+        public ?string $organizationId = null,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            status: $data['status'] ?? null,
+            isConfigured: $data['isConfigured'] ?? null,
+            settings: $data['settings'] ?? null,
+            createdTime: $data['createdTime'] ?? null,
+            updatedTime: $data['updatedTime'] ?? null,
+            organizationId: $data['organizationId'] ?? null,
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        if ($this->status !== null) {
+            $data['status'] = $this->status;
+        }
+        if ($this->isConfigured !== null) {
+            $data['isConfigured'] = $this->isConfigured;
+        }
+        if ($this->settings !== null) {
+            $data['settings'] = $this->settings;
+        }
+        if ($this->createdTime !== null) {
+            $data['createdTime'] = $this->createdTime;
+        }
+        if ($this->updatedTime !== null) {
+            $data['updatedTime'] = $this->updatedTime;
+        }
+        if ($this->organizationId !== null) {
+            $data['organizationId'] = $this->organizationId;
         }
         return $data;
     }
@@ -79282,16 +79394,6 @@ class Client
         'PutFile' => ['id' => 'PutFile', 'method' => 'PUT', 'path' => '/files/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'DeleteFile' => ['id' => 'DeleteFile', 'method' => 'DELETE', 'path' => '/files/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetFileDownload' => ['id' => 'GetFileDownload', 'method' => 'GET', 'path' => '/files/{id}/download', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
-        'GetApplicationInstance' => ['id' => 'GetApplicationInstance', 'method' => 'GET', 'path' => '/application-instances/{applicationId}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
-        'PutApplicationInstance' => ['id' => 'PutApplicationInstance', 'method' => 'PUT', 'path' => '/application-instances/{applicationId}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
-        'DeleteApplicationInstance' => ['id' => 'DeleteApplicationInstance', 'method' => 'DELETE', 'path' => '/application-instances/{applicationId}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']], [['kind' => 'bearer', 'scheme' => 'ApplicationJWT']]]],
-        'GetApplicationInstanceConfiguration' => ['id' => 'GetApplicationInstanceConfiguration', 'method' => 'GET', 'path' => '/application-instances/{applicationId}/configuration', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']], [['kind' => 'bearer', 'scheme' => 'ApplicationJWT']]]],
-        'PutApplicationInstanceConfiguration' => ['id' => 'PutApplicationInstanceConfiguration', 'method' => 'PUT', 'path' => '/application-instances/{applicationId}/configuration', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']], [['kind' => 'bearer', 'scheme' => 'ApplicationJWT']]]],
-        'GetApplicationCollection' => ['id' => 'GetApplicationCollection', 'method' => 'GET', 'path' => '/applications', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
-        'PostApplication' => ['id' => 'PostApplication', 'method' => 'POST', 'path' => '/applications', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
-        'GetApplication' => ['id' => 'GetApplication', 'method' => 'GET', 'path' => '/applications/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
-        'GetApplicationInstanceCollection' => ['id' => 'GetApplicationInstanceCollection', 'method' => 'GET', 'path' => '/applications/{id}/instances', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
-        'GetApplicationInstanceByOrganization' => ['id' => 'GetApplicationInstanceByOrganization', 'method' => 'GET', 'path' => '/applications/{id}/instances/{organizationId}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetInvoiceCollection' => ['id' => 'GetInvoiceCollection', 'method' => 'GET', 'path' => '/invoices', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']], [['kind' => 'bearer', 'scheme' => 'ApplicationJWT']]]],
         'PostInvoice' => ['id' => 'PostInvoice', 'method' => 'POST', 'path' => '/invoices', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetInvoice' => ['id' => 'GetInvoice', 'method' => 'GET', 'path' => '/invoices/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']], [['kind' => 'bearer', 'scheme' => 'ApplicationJWT']]]],
@@ -79504,6 +79606,9 @@ class Client
         'PutApiKey' => ['id' => 'PutApiKey', 'method' => 'PUT', 'path' => '/api-keys/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'DeleteApiKey' => ['id' => 'DeleteApiKey', 'method' => 'DELETE', 'path' => '/api-keys/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetOrganizationApiKeyCollection' => ['id' => 'GetOrganizationApiKeyCollection', 'method' => 'GET', 'path' => '/organization-api-keys', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'GetOrganizationApiKey' => ['id' => 'GetOrganizationApiKey', 'method' => 'GET', 'path' => '/organization-api-keys/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'PutOrganizationApiKey' => ['id' => 'PutOrganizationApiKey', 'method' => 'PUT', 'path' => '/organization-api-keys/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'DeleteOrganizationApiKey' => ['id' => 'DeleteOrganizationApiKey', 'method' => 'DELETE', 'path' => '/organization-api-keys/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetBalanceTransactionCollection' => ['id' => 'GetBalanceTransactionCollection', 'method' => 'GET', 'path' => '/balance-transactions', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetBalanceTransaction' => ['id' => 'GetBalanceTransaction', 'method' => 'GET', 'path' => '/balance-transactions/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetBillingPortalCollection' => ['id' => 'GetBillingPortalCollection', 'method' => 'GET', 'path' => '/billing-portals', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
@@ -79593,6 +79698,7 @@ class Client
         'GetGatewayAccountTimeline' => ['id' => 'GetGatewayAccountTimeline', 'method' => 'GET', 'path' => '/gateway-accounts/{id}/timeline/{messageId}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'DeleteGatewayAccountTimeline' => ['id' => 'DeleteGatewayAccountTimeline', 'method' => 'DELETE', 'path' => '/gateway-accounts/{id}/timeline/{messageId}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostGatewayAccountCheckCredentials' => ['id' => 'PostGatewayAccountCheckCredentials', 'method' => 'POST', 'path' => '/gateway-accounts/{id}/check-credentials', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'PostGatewayAccountCheckChanges' => ['id' => 'PostGatewayAccountCheckChanges', 'method' => 'POST', 'path' => '/gateway-accounts/{id}/check-changes', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetGatewayAccountFinancialSettings' => ['id' => 'GetGatewayAccountFinancialSettings', 'method' => 'GET', 'path' => '/gateway-accounts/{id}/financial-settings', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PutGatewayAccountFinancialSettings' => ['id' => 'PutGatewayAccountFinancialSettings', 'method' => 'PUT', 'path' => '/gateway-accounts/{id}/financial-settings', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetDigitalWalletOnboardingApplePay' => ['id' => 'GetDigitalWalletOnboardingApplePay', 'method' => 'GET', 'path' => '/digital-wallets/onboarding/apple-pay', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
@@ -79638,13 +79744,17 @@ class Client
         'GetPayoutRequestAllocation' => ['id' => 'GetPayoutRequestAllocation', 'method' => 'GET', 'path' => '/payout-request-allocations/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PatchPayoutRequestAllocation' => ['id' => 'PatchPayoutRequestAllocation', 'method' => 'PATCH', 'path' => '/payout-request-allocations/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostPayoutRequestAllocationOperations' => ['id' => 'PostPayoutRequestAllocationOperations', 'method' => 'POST', 'path' => '/payout-request-allocation-operations', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'GetPayoutRequestBatchOperationCollection' => ['id' => 'GetPayoutRequestBatchOperationCollection', 'method' => 'GET', 'path' => '/payout-request-batch-operations', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostPayoutRequestBatchOperations' => ['id' => 'PostPayoutRequestBatchOperations', 'method' => 'POST', 'path' => '/payout-request-batch-operations', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'GetPayoutRequestBatchOperation' => ['id' => 'GetPayoutRequestBatchOperation', 'method' => 'GET', 'path' => '/payout-request-batch-operations/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'GetPayoutRequestBatchOperationItemCollection' => ['id' => 'GetPayoutRequestBatchOperationItemCollection', 'method' => 'GET', 'path' => '/payout-request-batch-operation-items', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostPayoutRequestBatchPreview' => ['id' => 'PostPayoutRequestBatchPreview', 'method' => 'POST', 'path' => '/payout-request-batch-previews', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetPayoutRequestBatchCollection' => ['id' => 'GetPayoutRequestBatchCollection', 'method' => 'GET', 'path' => '/payout-request-batches', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostPayoutRequestBatch' => ['id' => 'PostPayoutRequestBatch', 'method' => 'POST', 'path' => '/payout-request-batches', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetPayoutRequestBatch' => ['id' => 'GetPayoutRequestBatch', 'method' => 'GET', 'path' => '/payout-request-batches/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'DeletePayoutRequestBatch' => ['id' => 'DeletePayoutRequestBatch', 'method' => 'DELETE', 'path' => '/payout-request-batches/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PatchPayoutRequestBatch' => ['id' => 'PatchPayoutRequestBatch', 'method' => 'PATCH', 'path' => '/payout-request-batches/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'GetPayoutRequestBatchTimelineCollection' => ['id' => 'GetPayoutRequestBatchTimelineCollection', 'method' => 'GET', 'path' => '/payout-request-batches/{id}/timeline', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostPermissionsEmulation' => ['id' => 'PostPermissionsEmulation', 'method' => 'POST', 'path' => '/permissions-emulation', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'DeletePermissionsEmulation' => ['id' => 'DeletePermissionsEmulation', 'method' => 'DELETE', 'path' => '/permissions-emulation', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostPreviewOrder' => ['id' => 'PostPreviewOrder', 'method' => 'POST', 'path' => '/previews/orders', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
@@ -79829,7 +79939,7 @@ class Client
      *
      * @return AmlCheck[]
      */
-    public function getAmlCheckCollection(?int $limit = null, ?int $offset = null, ?array $sort = null, ?string $filter = null, ?string $q = null, ?array $headers = null): array
+    public function getAmlCheckCollection(?int $limit = null, ?int $offset = null, ?array $sort = null, ?string $filter = null, ?string $q = null, ?string $fields = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetAmlCheckCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -79847,6 +79957,9 @@ class Client
         }
         if ($q !== null) {
             $query['q'] = $q;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -79861,7 +79974,7 @@ class Client
     }
 
     /** getAmlCheckCollectionWithHeaders — Like getAmlCheckCollection(), returning an Envelope with the declared response headers. */
-    public function getAmlCheckCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?array $sort = null, ?string $filter = null, ?string $q = null, ?array $headers = null): Envelope
+    public function getAmlCheckCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?array $sort = null, ?string $filter = null, ?string $q = null, ?string $fields = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetAmlCheckCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -79879,6 +79992,9 @@ class Client
         }
         if ($q !== null) {
             $query['q'] = $q;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -81279,7 +81395,7 @@ class Client
      *
      * @return Customer[]
      */
-    public function getCustomerCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?array $sort = null, ?array $headers = null): array
+    public function getCustomerCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?array $sort = null, ?string $links = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetCustomerCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -81303,6 +81419,9 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -81317,7 +81436,7 @@ class Client
     }
 
     /** getCustomerCollectionWithHeaders — Like getCustomerCollection(), returning an Envelope with the declared response headers. */
-    public function getCustomerCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?array $sort = null, ?array $headers = null): Envelope
+    public function getCustomerCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?array $sort = null, ?string $links = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetCustomerCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -81341,6 +81460,9 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -82551,412 +82673,12 @@ class Client
         return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['content-length', 'contentLength', 'integer'], ['content-type', 'contentType', 'string']]), status: $response['status']);
     }
 
-    /** getApplicationInstance — Retrieve an application instance */
-    public function getApplicationInstance(string $applicationId, ?array $headers = null): ApplicationInstance
-    {
-        $op = self::OPERATIONS['GetApplicationInstance'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return ApplicationInstance::fromArray(decodeJson($response));
-    }
-
-    /** getApplicationInstanceWithHeaders — Like getApplicationInstance(), returning an Envelope with the declared response headers. */
-    public function getApplicationInstanceWithHeaders(string $applicationId, ?array $headers = null): Envelope
-    {
-        $op = self::OPERATIONS['GetApplicationInstance'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = ApplicationInstance::fromArray(decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
-    }
-
-    /** putApplicationInstance — Upsert an application instance */
-    public function putApplicationInstance(string $applicationId, ApplicationInstance $body, ?array $headers = null, ?string $idempotencyKey = null): ApplicationInstance
-    {
-        $op = self::OPERATIONS['PutApplicationInstance'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $payload = json_encode($body->toArray());
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return ApplicationInstance::fromArray(decodeJson($response));
-    }
-
-    /** putApplicationInstanceWithHeaders — Like putApplicationInstance(), returning an Envelope with the declared response headers. */
-    public function putApplicationInstanceWithHeaders(string $applicationId, ApplicationInstance $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
-    {
-        $op = self::OPERATIONS['PutApplicationInstance'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $payload = json_encode($body->toArray());
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = ApplicationInstance::fromArray(decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
-    }
-
-    /** deleteApplicationInstance — Delete application instance */
-    public function deleteApplicationInstance(string $applicationId, ?array $headers = null): void
-    {
-        $op = self::OPERATIONS['DeleteApplicationInstance'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        decodeJson($response);
-    }
-
-    /** getApplicationInstanceConfiguration — Retrieve an application instance configuration */
-    public function getApplicationInstanceConfiguration(string $applicationId, ?array $headers = null): ApplicationInstanceConfiguration
-    {
-        $op = self::OPERATIONS['GetApplicationInstanceConfiguration'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return ApplicationInstanceConfiguration::fromArray(decodeJson($response));
-    }
-
-    /** getApplicationInstanceConfigurationWithHeaders — Like getApplicationInstanceConfiguration(), returning an Envelope with the declared response headers. */
-    public function getApplicationInstanceConfigurationWithHeaders(string $applicationId, ?array $headers = null): Envelope
-    {
-        $op = self::OPERATIONS['GetApplicationInstanceConfiguration'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = ApplicationInstanceConfiguration::fromArray(decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
-    }
-
-    /** putApplicationInstanceConfiguration — Upsert an application instance configuration */
-    public function putApplicationInstanceConfiguration(string $applicationId, ApplicationInstanceConfiguration $body, ?array $headers = null, ?string $idempotencyKey = null): ApplicationInstanceConfiguration
-    {
-        $op = self::OPERATIONS['PutApplicationInstanceConfiguration'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $payload = json_encode($body->toArray());
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return ApplicationInstanceConfiguration::fromArray(decodeJson($response));
-    }
-
-    /** putApplicationInstanceConfigurationWithHeaders — Like putApplicationInstanceConfiguration(), returning an Envelope with the declared response headers. */
-    public function putApplicationInstanceConfigurationWithHeaders(string $applicationId, ApplicationInstanceConfiguration $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
-    {
-        $op = self::OPERATIONS['PutApplicationInstanceConfiguration'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['applicationId' => $applicationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $payload = json_encode($body->toArray());
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = ApplicationInstanceConfiguration::fromArray(decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
-    }
-
-    /**
-     * getApplicationCollection — Retrieve applications
-     *
-     * @return UserApplication[]
-     */
-    public function getApplicationCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?array $sort = null, ?array $headers = null): array
-    {
-        $op = self::OPERATIONS['GetApplicationCollection'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        if ($limit !== null) {
-            $query['limit'] = $limit;
-        }
-        if ($offset !== null) {
-            $query['offset'] = $offset;
-        }
-        if ($filter !== null) {
-            $query['filter'] = $filter;
-        }
-        if ($q !== null) {
-            $query['q'] = $q;
-        }
-        if ($expand !== null) {
-            $query['expand'] = $expand;
-        }
-        if ($fields !== null) {
-            $query['fields'] = $fields;
-        }
-        if ($sort !== null) {
-            $query['sort'] = $sort;
-        }
-        $url = buildUrl($this->config->serverUrl, $op['path'], []);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return array_map(static fn ($item) => UserApplication::fromArray($item), decodeJson($response));
-    }
-
-    /** getApplicationCollectionWithHeaders — Like getApplicationCollection(), returning an Envelope with the declared response headers. */
-    public function getApplicationCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?array $sort = null, ?array $headers = null): Envelope
-    {
-        $op = self::OPERATIONS['GetApplicationCollection'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        if ($limit !== null) {
-            $query['limit'] = $limit;
-        }
-        if ($offset !== null) {
-            $query['offset'] = $offset;
-        }
-        if ($filter !== null) {
-            $query['filter'] = $filter;
-        }
-        if ($q !== null) {
-            $query['q'] = $q;
-        }
-        if ($expand !== null) {
-            $query['expand'] = $expand;
-        }
-        if ($fields !== null) {
-            $query['fields'] = $fields;
-        }
-        if ($sort !== null) {
-            $query['sort'] = $sort;
-        }
-        $url = buildUrl($this->config->serverUrl, $op['path'], []);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = array_map(static fn ($item) => UserApplication::fromArray($item), decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
-    }
-
-    /** postApplication — Register an application */
-    public function postApplication(Application $body, ?array $headers = null, ?string $idempotencyKey = null): Application
-    {
-        $op = self::OPERATIONS['PostApplication'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], []);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $payload = json_encode($body->toArray());
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return Application::fromArray(decodeJson($response));
-    }
-
-    /** postApplicationWithHeaders — Like postApplication(), returning an Envelope with the declared response headers. */
-    public function postApplicationWithHeaders(Application $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
-    {
-        $op = self::OPERATIONS['PostApplication'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], []);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $payload = json_encode($body->toArray());
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = Application::fromArray(decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['location', 'location', 'string'], ['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
-    }
-
-    /** getApplication — Retrieve application */
-    public function getApplication(string $id, ?array $headers = null): UserApplication
-    {
-        $op = self::OPERATIONS['GetApplication'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return UserApplication::fromArray(decodeJson($response));
-    }
-
-    /** getApplicationWithHeaders — Like getApplication(), returning an Envelope with the declared response headers. */
-    public function getApplicationWithHeaders(string $id, ?array $headers = null): Envelope
-    {
-        $op = self::OPERATIONS['GetApplication'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = UserApplication::fromArray(decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
-    }
-
-    /**
-     * getApplicationInstanceCollection — Retrieve application instances
-     *
-     * @return OwnerApplicationInstance[]
-     */
-    public function getApplicationInstanceCollection(string $id, ?int $limit = null, ?int $offset = null, ?array $headers = null): array
-    {
-        $op = self::OPERATIONS['GetApplicationInstanceCollection'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        if ($limit !== null) {
-            $query['limit'] = $limit;
-        }
-        if ($offset !== null) {
-            $query['offset'] = $offset;
-        }
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return array_map(static fn ($item) => OwnerApplicationInstance::fromArray($item), decodeJson($response));
-    }
-
-    /** getApplicationInstanceCollectionWithHeaders — Like getApplicationInstanceCollection(), returning an Envelope with the declared response headers. */
-    public function getApplicationInstanceCollectionWithHeaders(string $id, ?int $limit = null, ?int $offset = null, ?array $headers = null): Envelope
-    {
-        $op = self::OPERATIONS['GetApplicationInstanceCollection'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        if ($limit !== null) {
-            $query['limit'] = $limit;
-        }
-        if ($offset !== null) {
-            $query['offset'] = $offset;
-        }
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = array_map(static fn ($item) => OwnerApplicationInstance::fromArray($item), decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
-    }
-
-    /** getApplicationInstanceByOrganization — Retrieve an application instance */
-    public function getApplicationInstanceByOrganization(string $id, string $organizationId, ?array $headers = null): OwnerApplicationInstance
-    {
-        $op = self::OPERATIONS['GetApplicationInstanceByOrganization'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id, 'organizationId' => $organizationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        return OwnerApplicationInstance::fromArray(decodeJson($response));
-    }
-
-    /** getApplicationInstanceByOrganizationWithHeaders — Like getApplicationInstanceByOrganization(), returning an Envelope with the declared response headers. */
-    public function getApplicationInstanceByOrganizationWithHeaders(string $id, string $organizationId, ?array $headers = null): Envelope
-    {
-        $op = self::OPERATIONS['GetApplicationInstanceByOrganization'];
-        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id, 'organizationId' => $organizationId]);
-        $requestHeaders = array_merge($authHeaders, $headers ?? []);
-        if ($cookies !== []) {
-            $requestHeaders['Cookie'] = implode('; ', $cookies);
-        }
-        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
-        if ($response['status'] >= 400) {
-            throw apiErrorFrom($response);
-        }
-        $data = OwnerApplicationInstance::fromArray(decodeJson($response));
-        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
-    }
-
     /**
      * getInvoiceCollection — Retrieve invoices
      *
      * @return Invoice[]
      */
-    public function getInvoiceCollection(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?array $headers = null): array
+    public function getInvoiceCollection(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetInvoiceCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -82977,6 +82699,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -82991,7 +82719,7 @@ class Client
     }
 
     /** getInvoiceCollectionWithHeaders — Like getInvoiceCollection(), returning an Envelope with the declared response headers. */
-    public function getInvoiceCollectionWithHeaders(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?array $headers = null): Envelope
+    public function getInvoiceCollectionWithHeaders(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetInvoiceCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -83012,6 +82740,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -83743,7 +83477,7 @@ class Client
      *
      * @return CreditMemo[]
      */
-    public function getCreditMemoCollection(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?array $headers = null): array
+    public function getCreditMemoCollection(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetCreditMemoCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -83764,6 +83498,9 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -83778,7 +83515,7 @@ class Client
     }
 
     /** getCreditMemoCollectionWithHeaders — Like getCreditMemoCollection(), returning an Envelope with the declared response headers. */
-    public function getCreditMemoCollectionWithHeaders(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?array $headers = null): Envelope
+    public function getCreditMemoCollectionWithHeaders(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetCreditMemoCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -83799,6 +83536,9 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -84872,7 +84612,7 @@ class Client
      *
      * @return (ProofOfIdentityKycDocument|ProofOfAddressKycDocument|ProofOfFundsKycDocument|ProofOfPurchaseKycDocument|ProofOfCreditFileKycDocument|array)[]
      */
-    public function getKycDocumentCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $expand = null, ?array $headers = null): array
+    public function getKycDocumentCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetKycDocumentCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -84890,6 +84630,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -84904,7 +84650,7 @@ class Client
     }
 
     /** getKycDocumentCollectionWithHeaders — Like getKycDocumentCollection(), returning an Envelope with the declared response headers. */
-    public function getKycDocumentCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $expand = null, ?array $headers = null): Envelope
+    public function getKycDocumentCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetKycDocumentCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -84922,6 +84668,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -86969,7 +86721,7 @@ class Client
      *
      * @return (RecurringOrder|OneTimeOrder|array)[]
      */
-    public function getOrderCollection(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?array $headers = null): array
+    public function getOrderCollection(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetOrderCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -86990,6 +86742,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -87004,7 +86762,7 @@ class Client
     }
 
     /** getOrderCollectionWithHeaders — Like getOrderCollection(), returning an Envelope with the declared response headers. */
-    public function getOrderCollectionWithHeaders(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?array $headers = null): Envelope
+    public function getOrderCollectionWithHeaders(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetOrderCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -87025,6 +86783,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -87869,7 +87633,7 @@ class Client
      *
      * @return (Subscription|OneTimeSale|array)[]
      */
-    public function getSubscriptionCollection(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?array $headers = null): array
+    public function getSubscriptionCollection(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetSubscriptionCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -87890,6 +87654,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -87904,7 +87674,7 @@ class Client
     }
 
     /** getSubscriptionCollectionWithHeaders — Like getSubscriptionCollection(), returning an Envelope with the declared response headers. */
-    public function getSubscriptionCollectionWithHeaders(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?array $headers = null): Envelope
+    public function getSubscriptionCollectionWithHeaders(?string $filter = null, ?array $sort = null, ?int $limit = null, ?int $offset = null, ?string $q = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetSubscriptionCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -87925,6 +87695,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -90049,7 +89825,7 @@ class Client
      *
      * @return Transaction[]
      */
-    public function getTransactionCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?array $sort = null, ?string $expand = null, ?array $headers = null): array
+    public function getTransactionCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?array $sort = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetTransactionCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -90070,6 +89846,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -90084,7 +89866,7 @@ class Client
     }
 
     /** getTransactionCollectionWithHeaders — Like getTransactionCollection(), returning an Envelope with the declared response headers. */
-    public function getTransactionCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?array $sort = null, ?string $expand = null, ?array $headers = null): Envelope
+    public function getTransactionCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?array $sort = null, ?string $expand = null, ?string $fields = null, ?string $links = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetTransactionCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -90105,6 +89887,12 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
+        }
+        if ($links !== null) {
+            $query['links'] = $links;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -90376,7 +90164,7 @@ class Client
      *
      * @return TransactionTimeline[]
      */
-    public function getTransactionTimelineCollection(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $q = null, ?array $headers = null): array
+    public function getTransactionTimelineCollection(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetTransactionTimelineCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -90391,9 +90179,6 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
-        }
-        if ($q !== null) {
-            $query['q'] = $q;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -90408,7 +90193,7 @@ class Client
     }
 
     /** getTransactionTimelineCollectionWithHeaders — Like getTransactionTimelineCollection(), returning an Envelope with the declared response headers. */
-    public function getTransactionTimelineCollectionWithHeaders(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $q = null, ?array $headers = null): Envelope
+    public function getTransactionTimelineCollectionWithHeaders(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetTransactionTimelineCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -90423,9 +90208,6 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
-        }
-        if ($q !== null) {
-            $query['q'] = $q;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -90950,6 +90732,76 @@ class Client
         return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
     }
 
+    /** getOrganizationApiKey — Retrieve an organization API key */
+    public function getOrganizationApiKey(string $id, ?array $headers = null): OrganizationApiKey
+    {
+        $op = self::OPERATIONS['GetOrganizationApiKey'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return OrganizationApiKey::fromArray(decodeJson($response));
+    }
+
+    /** putOrganizationApiKey — Update an organization API key */
+    public function putOrganizationApiKey(string $id, mixed $body, ?array $headers = null, ?string $idempotencyKey = null): OrganizationApiKey
+    {
+        $op = self::OPERATIONS['PutOrganizationApiKey'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $payload = json_encode($body);
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return OrganizationApiKey::fromArray(decodeJson($response));
+    }
+
+    /** deleteOrganizationApiKey — Delete an organization API key */
+    public function deleteOrganizationApiKey(string $id, ?array $headers = null): void
+    {
+        $op = self::OPERATIONS['DeleteOrganizationApiKey'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        decodeJson($response);
+    }
+
+    /** deleteOrganizationApiKeyWithHeaders — Like deleteOrganizationApiKey(), returning an Envelope with the declared response headers. */
+    public function deleteOrganizationApiKeyWithHeaders(string $id, ?array $headers = null): Envelope
+    {
+        $op = self::OPERATIONS['DeleteOrganizationApiKey'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        $data = decodeJson($response);
+        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
+    }
+
     /**
      * getBalanceTransactionCollection — Retrieve balance transactions
      *
@@ -91401,7 +91253,7 @@ class Client
      *
      * @return DepositRequest[]
      */
-    public function getDepositRequestCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $expand = null, ?array $headers = null): array
+    public function getDepositRequestCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $expand = null, ?string $fields = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetDepositRequestCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -91419,6 +91271,9 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -91433,7 +91288,7 @@ class Client
     }
 
     /** getDepositRequestCollectionWithHeaders — Like getDepositRequestCollection(), returning an Envelope with the declared response headers. */
-    public function getDepositRequestCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $expand = null, ?array $headers = null): Envelope
+    public function getDepositRequestCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $expand = null, ?string $fields = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetDepositRequestCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -91451,6 +91306,9 @@ class Client
         }
         if ($expand !== null) {
             $query['expand'] = $expand;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -94064,7 +93922,7 @@ class Client
      *
      * @return GatewayAccountTimeline[]
      */
-    public function getGatewayAccountTimelineCollection(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $q = null, ?array $headers = null): array
+    public function getGatewayAccountTimelineCollection(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetGatewayAccountTimelineCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -94079,9 +93937,6 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
-        }
-        if ($q !== null) {
-            $query['q'] = $q;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -94096,7 +93951,7 @@ class Client
     }
 
     /** getGatewayAccountTimelineCollectionWithHeaders — Like getGatewayAccountTimelineCollection(), returning an Envelope with the declared response headers. */
-    public function getGatewayAccountTimelineCollectionWithHeaders(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $q = null, ?array $headers = null): Envelope
+    public function getGatewayAccountTimelineCollectionWithHeaders(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetGatewayAccountTimelineCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -94111,9 +93966,6 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
-        }
-        if ($q !== null) {
-            $query['q'] = $q;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -94249,6 +94101,43 @@ class Client
             throw apiErrorFrom($response);
         }
         $data = decodeJson($response);
+        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
+    }
+
+    /** postGatewayAccountCheckChanges — Check a gateway account change */
+    public function postGatewayAccountCheckChanges(string $id, GatewayAccount $body, ?array $headers = null, ?string $idempotencyKey = null): GatewayAccountChangeCheck
+    {
+        $op = self::OPERATIONS['PostGatewayAccountCheckChanges'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $payload = json_encode($body->toArray());
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return GatewayAccountChangeCheck::fromArray(decodeJson($response));
+    }
+
+    /** postGatewayAccountCheckChangesWithHeaders — Like postGatewayAccountCheckChanges(), returning an Envelope with the declared response headers. */
+    public function postGatewayAccountCheckChangesWithHeaders(string $id, GatewayAccount $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
+    {
+        $op = self::OPERATIONS['PostGatewayAccountCheckChanges'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $payload = json_encode($body->toArray());
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        $data = GatewayAccountChangeCheck::fromArray(decodeJson($response));
         return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
     }
 
@@ -95223,7 +95112,7 @@ class Client
      *
      * @return PayoutRequest[]
      */
-    public function getPayoutRequestCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): array
+    public function getPayoutRequestCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $fields = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetPayoutRequestCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -95238,6 +95127,9 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -95252,7 +95144,7 @@ class Client
     }
 
     /** getPayoutRequestCollectionWithHeaders — Like getPayoutRequestCollection(), returning an Envelope with the declared response headers. */
-    public function getPayoutRequestCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): Envelope
+    public function getPayoutRequestCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $fields = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetPayoutRequestCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -95267,6 +95159,9 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -95839,6 +95734,69 @@ class Client
         return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
     }
 
+    /**
+     * getPayoutRequestBatchOperationCollection — Retrieve payout request batch operations
+     *
+     * @return PayoutRequestBatchOperation[]
+     */
+    public function getPayoutRequestBatchOperationCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): array
+    {
+        $op = self::OPERATIONS['GetPayoutRequestBatchOperationCollection'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        if ($limit !== null) {
+            $query['limit'] = $limit;
+        }
+        if ($offset !== null) {
+            $query['offset'] = $offset;
+        }
+        if ($filter !== null) {
+            $query['filter'] = $filter;
+        }
+        if ($sort !== null) {
+            $query['sort'] = $sort;
+        }
+        $url = buildUrl($this->config->serverUrl, $op['path'], []);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return array_map(static fn ($item) => PayoutRequestBatchOperation::fromArray($item), decodeJson($response));
+    }
+
+    /** getPayoutRequestBatchOperationCollectionWithHeaders — Like getPayoutRequestBatchOperationCollection(), returning an Envelope with the declared response headers. */
+    public function getPayoutRequestBatchOperationCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): Envelope
+    {
+        $op = self::OPERATIONS['GetPayoutRequestBatchOperationCollection'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        if ($limit !== null) {
+            $query['limit'] = $limit;
+        }
+        if ($offset !== null) {
+            $query['offset'] = $offset;
+        }
+        if ($filter !== null) {
+            $query['filter'] = $filter;
+        }
+        if ($sort !== null) {
+            $query['sort'] = $sort;
+        }
+        $url = buildUrl($this->config->serverUrl, $op['path'], []);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        $data = array_map(static fn ($item) => PayoutRequestBatchOperation::fromArray($item), decodeJson($response));
+        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
+    }
+
     /** postPayoutRequestBatchOperations — Create a payout request batch operation */
     public function postPayoutRequestBatchOperations(ApprovePayoutRequestBatchOperation|BlockPayoutRequestBatchOperation|UnblockPayoutRequestBatchOperation|AutoAllocatePayoutRequestBatchOperation|ProcessPayoutRequestBatchOperation|array|RemovePayoutRequestBatchOperation|MovePayoutRequestBatchOperation $body, ?array $headers = null, ?string $idempotencyKey = null): PayoutRequestBatchOperation
     {
@@ -95873,7 +95831,99 @@ class Client
             throw apiErrorFrom($response);
         }
         $data = PayoutRequestBatchOperation::fromArray(decodeJson($response));
+        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['location', 'location', 'string'], ['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
+    }
+
+    /** getPayoutRequestBatchOperation — Retrieve a payout request batch operation */
+    public function getPayoutRequestBatchOperation(string $id, ?array $headers = null): PayoutRequestBatchOperation
+    {
+        $op = self::OPERATIONS['GetPayoutRequestBatchOperation'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return PayoutRequestBatchOperation::fromArray(decodeJson($response));
+    }
+
+    /** getPayoutRequestBatchOperationWithHeaders — Like getPayoutRequestBatchOperation(), returning an Envelope with the declared response headers. */
+    public function getPayoutRequestBatchOperationWithHeaders(string $id, ?array $headers = null): Envelope
+    {
+        $op = self::OPERATIONS['GetPayoutRequestBatchOperation'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        $data = PayoutRequestBatchOperation::fromArray(decodeJson($response));
         return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
+    }
+
+    /**
+     * getPayoutRequestBatchOperationItemCollection — Retrieve payout request batch operation items
+     *
+     * @return PayoutRequestBatchOperationItem[]
+     */
+    public function getPayoutRequestBatchOperationItemCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $headers = null): array
+    {
+        $op = self::OPERATIONS['GetPayoutRequestBatchOperationItemCollection'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        if ($limit !== null) {
+            $query['limit'] = $limit;
+        }
+        if ($offset !== null) {
+            $query['offset'] = $offset;
+        }
+        if ($filter !== null) {
+            $query['filter'] = $filter;
+        }
+        $url = buildUrl($this->config->serverUrl, $op['path'], []);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return array_map(static fn ($item) => PayoutRequestBatchOperationItem::fromArray($item), decodeJson($response));
+    }
+
+    /** getPayoutRequestBatchOperationItemCollectionWithHeaders — Like getPayoutRequestBatchOperationItemCollection(), returning an Envelope with the declared response headers. */
+    public function getPayoutRequestBatchOperationItemCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $headers = null): Envelope
+    {
+        $op = self::OPERATIONS['GetPayoutRequestBatchOperationItemCollection'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        if ($limit !== null) {
+            $query['limit'] = $limit;
+        }
+        if ($offset !== null) {
+            $query['offset'] = $offset;
+        }
+        if ($filter !== null) {
+            $query['filter'] = $filter;
+        }
+        $url = buildUrl($this->config->serverUrl, $op['path'], []);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        $data = array_map(static fn ($item) => PayoutRequestBatchOperationItem::fromArray($item), decodeJson($response));
+        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
     }
 
     /** postPayoutRequestBatchPreview — Create a payout request batch preview */
@@ -95899,7 +95949,7 @@ class Client
      *
      * @return PayoutRequestBatch[]
      */
-    public function getPayoutRequestBatchCollection(?int $limit = null, ?int $offset = null, ?string $q = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): array
+    public function getPayoutRequestBatchCollection(?int $limit = null, ?int $offset = null, ?string $q = null, ?string $filter = null, ?array $sort = null, ?string $fields = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetPayoutRequestBatchCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -95917,6 +95967,9 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -95931,7 +95984,7 @@ class Client
     }
 
     /** getPayoutRequestBatchCollectionWithHeaders — Like getPayoutRequestBatchCollection(), returning an Envelope with the declared response headers. */
-    public function getPayoutRequestBatchCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $q = null, ?string $filter = null, ?array $sort = null, ?array $headers = null): Envelope
+    public function getPayoutRequestBatchCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $q = null, ?string $filter = null, ?array $sort = null, ?string $fields = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetPayoutRequestBatchCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -95949,6 +96002,9 @@ class Client
         }
         if ($sort !== null) {
             $query['sort'] = $sort;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -96105,6 +96161,75 @@ class Client
         }
         $data = PayoutRequestBatch::fromArray(decodeJson($response));
         return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
+    }
+
+    /**
+     * getPayoutRequestBatchTimelineCollection — Retrieve payout request batch timeline messages
+     *
+     * @return PayoutRequestBatchTimelineMessage[]
+     */
+    public function getPayoutRequestBatchTimelineCollection(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $q = null, ?array $headers = null): array
+    {
+        $op = self::OPERATIONS['GetPayoutRequestBatchTimelineCollection'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        if ($limit !== null) {
+            $query['limit'] = $limit;
+        }
+        if ($offset !== null) {
+            $query['offset'] = $offset;
+        }
+        if ($filter !== null) {
+            $query['filter'] = $filter;
+        }
+        if ($sort !== null) {
+            $query['sort'] = $sort;
+        }
+        if ($q !== null) {
+            $query['q'] = $q;
+        }
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return array_map(static fn ($item) => PayoutRequestBatchTimelineMessage::fromArray($item), decodeJson($response));
+    }
+
+    /** getPayoutRequestBatchTimelineCollectionWithHeaders — Like getPayoutRequestBatchTimelineCollection(), returning an Envelope with the declared response headers. */
+    public function getPayoutRequestBatchTimelineCollectionWithHeaders(string $id, ?int $limit = null, ?int $offset = null, ?string $filter = null, ?array $sort = null, ?string $q = null, ?array $headers = null): Envelope
+    {
+        $op = self::OPERATIONS['GetPayoutRequestBatchTimelineCollection'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        if ($limit !== null) {
+            $query['limit'] = $limit;
+        }
+        if ($offset !== null) {
+            $query['offset'] = $offset;
+        }
+        if ($filter !== null) {
+            $query['filter'] = $filter;
+        }
+        if ($sort !== null) {
+            $query['sort'] = $sort;
+        }
+        if ($q !== null) {
+            $query['q'] = $q;
+        }
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        $data = array_map(static fn ($item) => PayoutRequestBatchTimelineMessage::fromArray($item), decodeJson($response));
+        return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['pagination-total', 'paginationTotal', 'integer'], ['pagination-limit', 'paginationLimit', 'integer'], ['pagination-offset', 'paginationOffset', 'integer']]), status: $response['status']);
     }
 
     /** postPermissionsEmulation — Start permissions emulation */
@@ -97689,7 +97814,7 @@ class Client
         if ($periodEnd !== null) {
             $query['periodEnd'] = $periodEnd;
         }
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['metric' => $metric]);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['metric' => $metric->value]);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
@@ -98611,7 +98736,7 @@ class Client
         if ($offset !== null) {
             $query['offset'] = $offset;
         }
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['eventType' => $eventType]);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['eventType' => $eventType->value]);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
@@ -98640,7 +98765,7 @@ class Client
         if ($offset !== null) {
             $query['offset'] = $offset;
         }
-        $url = buildUrl($this->config->serverUrl, $op['path'], ['eventType' => $eventType]);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['eventType' => $eventType->value]);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
