@@ -21411,10 +21411,10 @@ final class RuleSetVersion
 final class RuleSetDraft
 {
     public function __construct(
-        public int $baseVersion,
         public array $rules,
         public string $name,
         public ?string $id = null,
+        public ?int $baseVersion = null,
         public ?array $binds = null,
         public mixed $author = null,
         public ?string $description = null,
@@ -21427,10 +21427,10 @@ final class RuleSetDraft
     public static function fromArray(array $data): self
     {
         return new self(
-            baseVersion: $data['baseVersion'],
             rules: array_map(static fn ($item) => Rule::fromArray($item), $data['rules']),
             name: $data['name'],
             id: $data['id'] ?? null,
+            baseVersion: $data['baseVersion'] ?? null,
             binds: isset($data['binds']) ? array_map(static fn ($item) => Bind::fromArray($item), $data['binds']) : null,
             author: $data['author'] ?? null,
             description: $data['description'] ?? null,
@@ -21443,11 +21443,13 @@ final class RuleSetDraft
     public function toArray(): array
     {
         $data = [];
-        $data['baseVersion'] = $this->baseVersion;
         $data['rules'] = array_map(static fn ($item) => $item->toArray(), $this->rules);
         $data['name'] = $this->name;
         if ($this->id !== null) {
             $data['id'] = $this->id;
+        }
+        if ($this->baseVersion !== null) {
+            $data['baseVersion'] = $this->baseVersion;
         }
         if ($this->binds !== null) {
             $data['binds'] = array_map(static fn ($item) => $item->toArray(), $this->binds);
@@ -69259,6 +69261,101 @@ final class ValueList
     }
 }
 
+/** UserMembership — Membership of the signed-in user in an organization. */
+final class UserMembership
+{
+    public function __construct(
+        public ?string $organizationId = null,
+        public ?string $organizationName = null,
+        public ?string $status = null,
+        public ?string $createdTime = null,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            organizationId: $data['organizationId'] ?? null,
+            organizationName: $data['organizationName'] ?? null,
+            status: $data['status'] ?? null,
+            createdTime: $data['createdTime'] ?? null,
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        if ($this->organizationId !== null) {
+            $data['organizationId'] = $this->organizationId;
+        }
+        if ($this->organizationName !== null) {
+            $data['organizationName'] = $this->organizationName;
+        }
+        if ($this->status !== null) {
+            $data['status'] = $this->status;
+        }
+        if ($this->createdTime !== null) {
+            $data['createdTime'] = $this->createdTime;
+        }
+        return $data;
+    }
+}
+
+/** OrganizationSettings — Organization settings. */
+final class OrganizationSettings
+{
+    public function __construct(
+        public mixed $defaultTaxCalculator = null,
+        public mixed $billing = null,
+        public ?array $taxLocations = null,
+        public mixed $notifications = null,
+        public mixed $security = null,
+        public mixed $annualComplianceScreening = null,
+        public ?array $payoutRequestAllocationOrder = null,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            defaultTaxCalculator: $data['defaultTaxCalculator'] ?? null,
+            billing: $data['billing'] ?? null,
+            taxLocations: $data['taxLocations'] ?? null,
+            notifications: $data['notifications'] ?? null,
+            security: $data['security'] ?? null,
+            annualComplianceScreening: $data['annualComplianceScreening'] ?? null,
+            payoutRequestAllocationOrder: $data['payoutRequestAllocationOrder'] ?? null,
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        if ($this->defaultTaxCalculator !== null) {
+            $data['defaultTaxCalculator'] = $this->defaultTaxCalculator;
+        }
+        if ($this->billing !== null) {
+            $data['billing'] = $this->billing;
+        }
+        if ($this->taxLocations !== null) {
+            $data['taxLocations'] = $this->taxLocations;
+        }
+        if ($this->notifications !== null) {
+            $data['notifications'] = $this->notifications;
+        }
+        if ($this->security !== null) {
+            $data['security'] = $this->security;
+        }
+        if ($this->annualComplianceScreening !== null) {
+            $data['annualComplianceScreening'] = $this->annualComplianceScreening;
+        }
+        if ($this->payoutRequestAllocationOrder !== null) {
+            $data['payoutRequestAllocationOrder'] = $this->payoutRequestAllocationOrder;
+        }
+        return $data;
+    }
+}
+
 final class Organization
 {
     public function __construct(
@@ -69278,7 +69375,7 @@ final class Organization
         public ?string $invoiceTimeZone = null,
         public ?string $reportCurrency = null,
         public mixed $questionnaire = null,
-        public mixed $settings = null,
+        public ?OrganizationSettings $settings = null,
         public ?array $taxNumbers = null,
         public ?array $features = null,
         public ?string $createdTime = null,
@@ -69306,7 +69403,7 @@ final class Organization
             invoiceTimeZone: $data['invoiceTimeZone'] ?? null,
             reportCurrency: $data['reportCurrency'] ?? null,
             questionnaire: $data['questionnaire'] ?? null,
-            settings: $data['settings'] ?? null,
+            settings: isset($data['settings']) ? OrganizationSettings::fromArray($data['settings']) : null,
             taxNumbers: isset($data['taxNumbers']) ? array_map(static fn ($item) => TaxNumber::fromArray($item), $data['taxNumbers']) : null,
             features: $data['features'] ?? null,
             createdTime: $data['createdTime'] ?? null,
@@ -69363,7 +69460,7 @@ final class Organization
             $data['questionnaire'] = $this->questionnaire;
         }
         if ($this->settings !== null) {
-            $data['settings'] = $this->settings;
+            $data['settings'] = $this->settings->toArray();
         }
         if ($this->taxNumbers !== null) {
             $data['taxNumbers'] = array_map(static fn ($item) => $item->toArray(), $this->taxNumbers);
@@ -69379,6 +69476,101 @@ final class Organization
         }
         if ($this->links !== null) {
             $data['_links'] = $this->links;
+        }
+        return $data;
+    }
+}
+
+/** PatchOrganizationRequest — Organization fields to update. */
+final class PatchOrganizationRequest
+{
+    public function __construct(
+        public ?string $name = null,
+        public ?string $address = null,
+        public ?string $address2 = null,
+        public ?string $city = null,
+        public ?string $region = null,
+        public ?string $country = null,
+        public ?string $postalCode = null,
+        public ?array $phoneNumbers = null,
+        public ?array $emails = null,
+        public ?string $taxDescriptor = null,
+        public ?string $regulatorOperatorId = null,
+        public ?string $invoiceTimeZone = null,
+        public mixed $questionnaire = null,
+        public ?OrganizationSettings $settings = null,
+        public ?array $taxNumbers = null,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            name: $data['name'] ?? null,
+            address: $data['address'] ?? null,
+            address2: $data['address2'] ?? null,
+            city: $data['city'] ?? null,
+            region: $data['region'] ?? null,
+            country: $data['country'] ?? null,
+            postalCode: $data['postalCode'] ?? null,
+            phoneNumbers: $data['phoneNumbers'] ?? null,
+            emails: $data['emails'] ?? null,
+            taxDescriptor: $data['taxDescriptor'] ?? null,
+            regulatorOperatorId: $data['regulatorOperatorId'] ?? null,
+            invoiceTimeZone: $data['invoiceTimeZone'] ?? null,
+            questionnaire: $data['questionnaire'] ?? null,
+            settings: isset($data['settings']) ? OrganizationSettings::fromArray($data['settings']) : null,
+            taxNumbers: isset($data['taxNumbers']) ? array_map(static fn ($item) => TaxNumber::fromArray($item), $data['taxNumbers']) : null,
+        );
+    }
+
+    public function toArray(): array
+    {
+        $data = [];
+        if ($this->name !== null) {
+            $data['name'] = $this->name;
+        }
+        if ($this->address !== null) {
+            $data['address'] = $this->address;
+        }
+        if ($this->address2 !== null) {
+            $data['address2'] = $this->address2;
+        }
+        if ($this->city !== null) {
+            $data['city'] = $this->city;
+        }
+        if ($this->region !== null) {
+            $data['region'] = $this->region;
+        }
+        if ($this->country !== null) {
+            $data['country'] = $this->country;
+        }
+        if ($this->postalCode !== null) {
+            $data['postalCode'] = $this->postalCode;
+        }
+        if ($this->phoneNumbers !== null) {
+            $data['phoneNumbers'] = $this->phoneNumbers;
+        }
+        if ($this->emails !== null) {
+            $data['emails'] = $this->emails;
+        }
+        if ($this->taxDescriptor !== null) {
+            $data['taxDescriptor'] = $this->taxDescriptor;
+        }
+        if ($this->regulatorOperatorId !== null) {
+            $data['regulatorOperatorId'] = $this->regulatorOperatorId;
+        }
+        if ($this->invoiceTimeZone !== null) {
+            $data['invoiceTimeZone'] = $this->invoiceTimeZone;
+        }
+        if ($this->questionnaire !== null) {
+            $data['questionnaire'] = $this->questionnaire;
+        }
+        if ($this->settings !== null) {
+            $data['settings'] = $this->settings->toArray();
+        }
+        if ($this->taxNumbers !== null) {
+            $data['taxNumbers'] = array_map(static fn ($item) => $item->toArray(), $this->taxNumbers);
         }
         return $data;
     }
@@ -70430,7 +70622,7 @@ function unmarshalPayoutRequestBatchOperationRequest(array $data): mixed
     };
 }
 
-/** PayoutRequestBatchOperationItem — Payout request or allocation that does not qualify for the action of a payout request batch operation, with the reason. */
+/** PayoutRequestBatchOperationItem — Item in a payout request batch operation, with the result. */
 final class PayoutRequestBatchOperationItem
 {
     public function __construct(
@@ -71535,7 +71727,7 @@ final class TaxTracking
     }
 }
 
-/** WebhookTracking — Webhook tracking log. This log contains information about a webhook request and its response. */
+/** WebhookTracking — Webhook tracking log. This log contains information about a webhook request and the response. */
 final class WebhookTracking
 {
     public function __construct(
@@ -74507,6 +74699,8 @@ final class StorefrontCashier
         public ?float $defaultDepositAmount,
         public CoinPricingFlatRate|CoinPricingVolume|array|null $coinPricing,
         public float $minimumWithdrawalAmount,
+        public ?string $supportEmail,
+        public ?string $termsUrl,
         public ?string $lastDepositRequestId = null,
         public ?string $createdTime = null,
         public ?string $updatedTime = null,
@@ -74532,6 +74726,8 @@ final class StorefrontCashier
             defaultDepositAmount: $data['defaultDepositAmount'],
             coinPricing: unmarshalCoinPricing($data['coinPricing']),
             minimumWithdrawalAmount: $data['minimumWithdrawalAmount'],
+            supportEmail: $data['supportEmail'],
+            termsUrl: $data['termsUrl'],
             lastDepositRequestId: $data['lastDepositRequestId'] ?? null,
             createdTime: $data['createdTime'] ?? null,
             updatedTime: $data['updatedTime'] ?? null,
@@ -74557,6 +74753,8 @@ final class StorefrontCashier
         $data['defaultDepositAmount'] = $this->defaultDepositAmount;
         $data['coinPricing'] = is_object($this->coinPricing) ? $this->coinPricing->toArray() : $this->coinPricing;
         $data['minimumWithdrawalAmount'] = $this->minimumWithdrawalAmount;
+        $data['supportEmail'] = $this->supportEmail;
+        $data['termsUrl'] = $this->termsUrl;
         if ($this->lastDepositRequestId !== null) {
             $data['lastDepositRequestId'] = $this->lastDepositRequestId;
         }
@@ -79717,7 +79915,10 @@ class Client
         'PutList' => ['id' => 'PutList', 'method' => 'PUT', 'path' => '/lists/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'DeleteList' => ['id' => 'DeleteList', 'method' => 'DELETE', 'path' => '/lists/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetListVersion' => ['id' => 'GetListVersion', 'method' => 'GET', 'path' => '/lists/{id}/{version}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'GetUserMembershipCollection' => ['id' => 'GetUserMembershipCollection', 'method' => 'GET', 'path' => '/memberships', 'security' => [[['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'DeleteUserMembership' => ['id' => 'DeleteUserMembership', 'method' => 'DELETE', 'path' => '/memberships/{organizationId}/{userId}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'PostUserMembershipAcceptance' => ['id' => 'PostUserMembershipAcceptance', 'method' => 'POST', 'path' => '/memberships/{organizationId}/{userId}/accept', 'security' => [[['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'PostUserMembershipRejection' => ['id' => 'PostUserMembershipRejection', 'method' => 'POST', 'path' => '/memberships/{organizationId}/{userId}/reject', 'security' => [[['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetOrganizationCollection' => ['id' => 'GetOrganizationCollection', 'method' => 'GET', 'path' => '/organizations', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostOrganization' => ['id' => 'PostOrganization', 'method' => 'POST', 'path' => '/organizations', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetOrganization' => ['id' => 'GetOrganization', 'method' => 'GET', 'path' => '/organizations/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
@@ -79784,6 +79985,7 @@ class Client
         'GetUser' => ['id' => 'GetUser', 'method' => 'GET', 'path' => '/users/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PutUser' => ['id' => 'PutUser', 'method' => 'PUT', 'path' => '/users/{id}', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostUserMfaReset' => ['id' => 'PostUserMfaReset', 'method' => 'POST', 'path' => '/users/{id}/mfa-reset', 'security' => [[['kind' => 'bearer', 'scheme' => 'JWT']]]],
+        'PostUserInvitationResend' => ['id' => 'PostUserInvitationResend', 'method' => 'POST', 'path' => '/users/{id}/resend-invitation', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'GetWebhookCollection' => ['id' => 'GetWebhookCollection', 'method' => 'GET', 'path' => '/webhooks', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
         'PostWebhook' => ['id' => 'PostWebhook', 'method' => 'POST', 'path' => '/webhooks', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']], [['kind' => 'bearer', 'scheme' => 'ApplicationJWT']]]],
         'GetWebhookEventCollection' => ['id' => 'GetWebhookEventCollection', 'method' => 'GET', 'path' => '/webhook-events', 'security' => [[['kind' => 'apiKey', 'scheme' => 'SecretApiKey', 'name' => 'REB-APIKEY', 'in' => 'header']], [['kind' => 'bearer', 'scheme' => 'JWT']]]],
@@ -88413,7 +88615,7 @@ class Client
     }
 
     /** postSubscriptionCancellation — Cancel a subscription order */
-    public function postSubscriptionCancellation(SubscriptionCancellation $body, ?array $headers = null, ?string $idempotencyKey = null): SubscriptionCancellation
+    public function postSubscriptionCancellation(mixed $body, ?array $headers = null, ?string $idempotencyKey = null): SubscriptionCancellation
     {
         $op = self::OPERATIONS['PostSubscriptionCancellation'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -88422,7 +88624,7 @@ class Client
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
         }
-        $payload = json_encode($body->toArray());
+        $payload = json_encode($body);
         $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
         if ($response['status'] >= 400) {
             throw apiErrorFrom($response);
@@ -88431,7 +88633,7 @@ class Client
     }
 
     /** postSubscriptionCancellationWithHeaders — Like postSubscriptionCancellation(), returning an Envelope with the declared response headers. */
-    public function postSubscriptionCancellationWithHeaders(SubscriptionCancellation $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
+    public function postSubscriptionCancellationWithHeaders(mixed $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
     {
         $op = self::OPERATIONS['PostSubscriptionCancellation'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -88440,7 +88642,7 @@ class Client
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
         }
-        $payload = json_encode($body->toArray());
+        $payload = json_encode($body);
         $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
         if ($response['status'] >= 400) {
             throw apiErrorFrom($response);
@@ -88467,7 +88669,7 @@ class Client
     }
 
     /** putSubscriptionCancellation — Upsert a subscription order cancellation */
-    public function putSubscriptionCancellation(string $id, SubscriptionCancellation $body, ?array $headers = null, ?string $idempotencyKey = null): SubscriptionCancellation
+    public function putSubscriptionCancellation(string $id, mixed $body, ?array $headers = null, ?string $idempotencyKey = null): SubscriptionCancellation
     {
         $op = self::OPERATIONS['PutSubscriptionCancellation'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -88476,7 +88678,7 @@ class Client
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
         }
-        $payload = json_encode($body->toArray());
+        $payload = json_encode($body);
         $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
         if ($response['status'] >= 400) {
             throw apiErrorFrom($response);
@@ -88485,7 +88687,7 @@ class Client
     }
 
     /** putSubscriptionCancellationWithHeaders — Like putSubscriptionCancellation(), returning an Envelope with the declared response headers. */
-    public function putSubscriptionCancellationWithHeaders(string $id, SubscriptionCancellation $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
+    public function putSubscriptionCancellationWithHeaders(string $id, mixed $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
     {
         $op = self::OPERATIONS['PutSubscriptionCancellation'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -88494,7 +88696,7 @@ class Client
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
         }
-        $payload = json_encode($body->toArray());
+        $payload = json_encode($body);
         $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
         if ($response['status'] >= 400) {
             throw apiErrorFrom($response);
@@ -94783,6 +94985,30 @@ class Client
         return ValueList::fromArray(decodeJson($response));
     }
 
+    /**
+     * getUserMembershipCollection — Retrieve pending invitations
+     *
+     * @return UserMembership[]
+     */
+    public function getUserMembershipCollection(?string $filter = null, ?array $headers = null): array
+    {
+        $op = self::OPERATIONS['GetUserMembershipCollection'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        if ($filter !== null) {
+            $query['filter'] = $filter;
+        }
+        $url = buildUrl($this->config->serverUrl, $op['path'], []);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return array_map(static fn ($item) => UserMembership::fromArray($item), decodeJson($response));
+    }
+
     /** deleteUserMembership — Delete a user membership */
     public function deleteUserMembership(string $organizationId, string $userId, ?array $headers = null): void
     {
@@ -94816,6 +95042,40 @@ class Client
         }
         $data = decodeJson($response);
         return new Envelope(data: $data, headers: readEnvelopeHeaders($response, [['rate-limit-limit', 'rateLimitLimit', 'integer'], ['rate-limit-remaining', 'rateLimitRemaining', 'integer']]), status: $response['status']);
+    }
+
+    /** postUserMembershipAcceptance — Accept an invitation to an organization */
+    public function postUserMembershipAcceptance(string $organizationId, string $userId, ?array $headers = null, ?string $idempotencyKey = null): UserMembership
+    {
+        $op = self::OPERATIONS['PostUserMembershipAcceptance'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['organizationId' => $organizationId, 'userId' => $userId]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        return UserMembership::fromArray(decodeJson($response));
+    }
+
+    /** postUserMembershipRejection — Reject an invitation to an organization */
+    public function postUserMembershipRejection(string $organizationId, string $userId, ?array $headers = null, ?string $idempotencyKey = null): void
+    {
+        $op = self::OPERATIONS['PostUserMembershipRejection'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['organizationId' => $organizationId, 'userId' => $userId]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        decodeJson($response);
     }
 
     /**
@@ -94942,7 +95202,7 @@ class Client
     }
 
     /** patchOrganization — Update an organization */
-    public function patchOrganization(string $id, mixed $body, ?array $headers = null, ?string $idempotencyKey = null): Organization
+    public function patchOrganization(string $id, PatchOrganizationRequest $body, ?array $headers = null, ?string $idempotencyKey = null): Organization
     {
         $op = self::OPERATIONS['PatchOrganization'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -94951,7 +95211,7 @@ class Client
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
         }
-        $payload = json_encode($body);
+        $payload = json_encode($body->toArray());
         $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
         if ($response['status'] >= 400) {
             throw apiErrorFrom($response);
@@ -94960,7 +95220,7 @@ class Client
     }
 
     /** patchOrganizationWithHeaders — Like patchOrganization(), returning an Envelope with the declared response headers. */
-    public function patchOrganizationWithHeaders(string $id, mixed $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
+    public function patchOrganizationWithHeaders(string $id, PatchOrganizationRequest $body, ?array $headers = null, ?string $idempotencyKey = null): Envelope
     {
         $op = self::OPERATIONS['PatchOrganization'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -94969,7 +95229,7 @@ class Client
         if ($cookies !== []) {
             $requestHeaders['Cookie'] = implode('; ', $cookies);
         }
-        $payload = json_encode($body);
+        $payload = json_encode($body->toArray());
         $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query, 'body' => $payload, 'contentType' => 'application/json', 'idempotencyKey' => $idempotencyKey]);
         if ($response['status'] >= 400) {
             throw apiErrorFrom($response);
@@ -96868,7 +97128,7 @@ class Client
      *
      * @return TaxTracking[]
      */
-    public function getTrackingTaxCollection(?int $limit = null, ?int $offset = null, ?array $sort = null, ?string $filter = null, ?string $q = null, ?array $headers = null): array
+    public function getTrackingTaxCollection(?int $limit = null, ?int $offset = null, ?array $sort = null, ?string $filter = null, ?string $q = null, ?string $fields = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetTrackingTaxCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -96886,6 +97146,9 @@ class Client
         }
         if ($q !== null) {
             $query['q'] = $q;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -96900,7 +97163,7 @@ class Client
     }
 
     /** getTrackingTaxCollectionWithHeaders — Like getTrackingTaxCollection(), returning an Envelope with the declared response headers. */
-    public function getTrackingTaxCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?array $sort = null, ?string $filter = null, ?string $q = null, ?array $headers = null): Envelope
+    public function getTrackingTaxCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?array $sort = null, ?string $filter = null, ?string $q = null, ?string $fields = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetTrackingTaxCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -96918,6 +97181,9 @@ class Client
         }
         if ($q !== null) {
             $query['q'] = $q;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -97023,7 +97289,7 @@ class Client
      *
      * @return WebhookTracking[]
      */
-    public function getTrackingWebhookCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?array $headers = null): array
+    public function getTrackingWebhookCollection(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?string $fields = null, ?array $headers = null): array
     {
         $op = self::OPERATIONS['GetTrackingWebhookCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -97038,6 +97304,9 @@ class Client
         }
         if ($q !== null) {
             $query['q'] = $q;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -97052,7 +97321,7 @@ class Client
     }
 
     /** getTrackingWebhookCollectionWithHeaders — Like getTrackingWebhookCollection(), returning an Envelope with the declared response headers. */
-    public function getTrackingWebhookCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?array $headers = null): Envelope
+    public function getTrackingWebhookCollectionWithHeaders(?int $limit = null, ?int $offset = null, ?string $filter = null, ?string $q = null, ?string $fields = null, ?array $headers = null): Envelope
     {
         $op = self::OPERATIONS['GetTrackingWebhookCollection'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
@@ -97067,6 +97336,9 @@ class Client
         }
         if ($q !== null) {
             $query['q'] = $q;
+        }
+        if ($fields !== null) {
+            $query['fields'] = $fields;
         }
         $url = buildUrl($this->config->serverUrl, $op['path'], []);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
@@ -97297,6 +97569,23 @@ class Client
     public function postUserMfaReset(string $id, ?array $headers = null, ?string $idempotencyKey = null): void
     {
         $op = self::OPERATIONS['PostUserMfaReset'];
+        [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
+        $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
+        $requestHeaders = array_merge($authHeaders, $headers ?? []);
+        if ($cookies !== []) {
+            $requestHeaders['Cookie'] = implode('; ', $cookies);
+        }
+        $response = send($this->config, ['operationId' => $op['id'], 'method' => $op['method'], 'url' => $url, 'headers' => $requestHeaders, 'query' => $query]);
+        if ($response['status'] >= 400) {
+            throw apiErrorFrom($response);
+        }
+        decodeJson($response);
+    }
+
+    /** postUserInvitationResend — Resend an invitation to a user */
+    public function postUserInvitationResend(string $id, ?array $headers = null, ?string $idempotencyKey = null): void
+    {
+        $op = self::OPERATIONS['PostUserInvitationResend'];
         [$authHeaders, $query, $cookies] = resolveAuth($op['security'], $this->config->auth);
         $url = buildUrl($this->config->serverUrl, $op['path'], ['id' => $id]);
         $requestHeaders = array_merge($authHeaders, $headers ?? []);
